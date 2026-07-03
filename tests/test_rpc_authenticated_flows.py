@@ -142,6 +142,67 @@ def test_authenticated_revenue_save_with_signals(base_url: str, auth_client: req
     assert data["signals"]["trafficSessions"] == 140
 
 
+def test_asset_build_counts_as_focused_execution_yield(base_url: str):
+    email = f"qa.asset-build-yield.{int(time.time())}@zcvios.local"
+    password = "AssetBuildYieldPass123!"
+    session: requests.Session | None = None
+
+    try:
+        register_response = requests.post(
+            f"{base_url}/rpc/register",
+            json={"name": "QA Asset Build Yield", "email": email, "password": password},
+            timeout=20,
+        )
+        assert register_response.status_code == 200
+
+        session = login_session(base_url, email, password)
+        today = date.today().isoformat()
+
+        log_response = session.post(
+            f"{base_url}/rpc/logs",
+            json={
+                "date": today,
+                "minutes": 60,
+                "category": "ASSET_BUILD",
+                "completed": True,
+                "note": "pytest-focused-asset-build",
+            },
+            timeout=20,
+        )
+        assert log_response.status_code == 200
+
+        revenue_response = session.post(
+            f"{base_url}/rpc/revenue",
+            json={
+                "weekStart": today,
+                "revenue": 120,
+                "note": "pytest-focused-asset-build",
+            },
+            timeout=20,
+        )
+        assert revenue_response.status_code == 200
+
+        report_response = session.get(f"{base_url}/rpc/reports/weekly", timeout=20)
+        assert report_response.status_code == 200
+        report = report_response.json()
+        assert report["focusedEhr"] == 120
+        assert report["totalEhr"] == 120
+        assert "leverEhr" not in report
+    finally:
+        if session is not None:
+            try:
+                session.delete(
+                    f"{base_url}/rpc/data-delete",
+                    json={"confirmation": "DELETE"},
+                    timeout=20,
+                )
+            except requests.RequestException:
+                # Account deletion is best-effort teardown and must not hide the test result.
+                pass
+            finally:
+                session.close()
+
+
 def test_zero_hour_revenue_history_keeps_strategy_slope_neutral(base_url: str):
     email = f"qa.zero-hour-slope.{int(time.time())}@zcvios.local"
     password = "ZeroHourSlopePass123!"
