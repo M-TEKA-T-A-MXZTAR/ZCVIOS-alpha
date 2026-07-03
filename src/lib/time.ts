@@ -12,13 +12,18 @@ import {
 } from "@/core/date-only";
 
 export const DEFAULT_OPERATOR_TIME_ZONE = "Pacific/Auckland";
+const validatedOperatorTimeZones = new Set<string>();
 
 export const getOperatorTimeZone = () => {
   const configured = process.env.ZCVIOS_OPERATOR_TIME_ZONE?.trim();
   const timeZone = configured || DEFAULT_OPERATOR_TIME_ZONE;
 
-  // Intl validates IANA time-zone identifiers and throws for an invalid value.
-  dateOnlyInTimeZone(new Date(0), timeZone);
+  if (!validatedOperatorTimeZones.has(timeZone)) {
+    // Intl validates IANA time-zone identifiers and throws for an invalid value.
+    dateOnlyInTimeZone(new Date(0), timeZone);
+    validatedOperatorTimeZones.add(timeZone);
+  }
+
   return timeZone;
 };
 

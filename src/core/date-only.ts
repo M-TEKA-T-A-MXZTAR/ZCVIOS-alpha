@@ -1,7 +1,10 @@
 const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export type DateOnlyString = `${number}-${number}-${number}`;
+declare const dateOnlyStringBrand: unique symbol;
+export type DateOnlyString = string & {
+  readonly [dateOnlyStringBrand]: true;
+};
 
 const assertValidInstant = (date: Date) => {
   if (Number.isNaN(date.getTime())) {

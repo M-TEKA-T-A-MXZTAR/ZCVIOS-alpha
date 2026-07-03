@@ -4,6 +4,7 @@ import {
   addCalendarYears,
   calendarDayDifference,
   canonicalDateOnly,
+  type DateOnlyString,
   dateOnlyInTimeZone,
   daysBetweenDateOnly,
   endOfWeekMonday,
@@ -11,7 +12,7 @@ import {
   parseDateOnly,
   startOfWeekMonday,
 } from "../src/core/date-only";
-import { todayDate } from "../src/lib/time";
+import { getOperatorTimeZone, todayDate } from "../src/lib/time";
 
 const canonical = parseDateOnly("2026-07-03");
 assert.equal(canonical.toISOString(), "2026-07-03T00:00:00.000Z");
@@ -74,5 +75,36 @@ assert.equal(
   formatDateOnly(addCalendarYears(parseDateOnly("2024-02-29"), 1)),
   "2025-02-28",
 );
+
+const formattedDateOnly: DateOnlyString =
+  formatDateOnly(parseDateOnly("2026-07-03"));
+const zonedDateOnly: DateOnlyString = dateOnlyInTimeZone(
+  new Date("2026-07-03T23:30:00.000Z"),
+  "Pacific/Auckland",
+);
+void formattedDateOnly;
+void zonedDateOnly;
+
+// @ts-expect-error Raw strings are not validated DateOnlyString values.
+const uncheckedDateOnly: DateOnlyString = "2026-07-03";
+void uncheckedDateOnly;
+
+const originalOperatorTimeZone = process.env.ZCVIOS_OPERATOR_TIME_ZONE;
+try {
+  process.env.ZCVIOS_OPERATOR_TIME_ZONE = "Pacific/Auckland";
+  assert.equal(getOperatorTimeZone(), "Pacific/Auckland");
+
+  process.env.ZCVIOS_OPERATOR_TIME_ZONE = "Pacific/Honolulu";
+  assert.equal(getOperatorTimeZone(), "Pacific/Honolulu");
+
+  process.env.ZCVIOS_OPERATOR_TIME_ZONE = "Invalid/Zone";
+  assert.throws(() => getOperatorTimeZone(), RangeError);
+} finally {
+  if (originalOperatorTimeZone === undefined) {
+    delete process.env.ZCVIOS_OPERATOR_TIME_ZONE;
+  } else {
+    process.env.ZCVIOS_OPERATOR_TIME_ZONE = originalOperatorTimeZone;
+  }
+}
 
 console.log("PASS: date-only contract verified.");
