@@ -289,4 +289,44 @@ assert.deepEqual(monthlyReport.trend, [
   { period: "W2", revenue: 120, ehr: 60 },
 ]);
 
+const noLogWeeklyReport = calculateWeeklyReport({
+  weekStart: firstWeek,
+  revenues: [weeklyRevenues[0]!],
+  logs: [],
+  strategy: null,
+  fullLoggingEnabled: true,
+});
+assert.equal(noLogWeeklyReport.leverEhr, 0);
+assert.equal(noLogWeeklyReport.totalEhr, 0);
+assert.deepEqual(noLogWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
+
+const maintenanceOnlyLogs: DatedWorkLogRecord[] = [
+  { date: new Date(2026, 5, 2), category: "MAINTENANCE", minutes: 60 },
+];
+const maintenanceOnlyWeeklyReport = calculateWeeklyReport({
+  weekStart: firstWeek,
+  revenues: [weeklyRevenues[0]!],
+  logs: maintenanceOnlyLogs,
+  strategy: null,
+  fullLoggingEnabled: true,
+});
+assert.equal(maintenanceOnlyWeeklyReport.leverEhr, 0);
+assert.equal(maintenanceOnlyWeeklyReport.totalEhr, 60);
+
+const noLogMonthlyReport = calculateMonthlyReport({
+  now: new Date(2026, 6, 1),
+  createdAt: new Date(2026, 5, 1),
+  weeks: [weeklyRevenues[0]!],
+  logs: [],
+});
+assert.deepEqual(noLogMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
+
+const maintenanceOnlyMonthlyReport = calculateMonthlyReport({
+  now: new Date(2026, 6, 1),
+  createdAt: new Date(2026, 5, 1),
+  weeks: [weeklyRevenues[0]!],
+  logs: maintenanceOnlyLogs,
+});
+assert.deepEqual(maintenanceOnlyMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
+
 console.log("PASS: deterministic core workflows verified.");
