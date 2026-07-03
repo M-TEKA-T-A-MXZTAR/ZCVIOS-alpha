@@ -1,8 +1,8 @@
 export {
   calcEhr,
   defaultLeverByHeuristic,
+  illustrativeScenarioRange,
   momentumStatus,
-  projectionRange,
   rollingSlope,
   stageFromEhr,
   stageTarget,
