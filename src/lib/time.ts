@@ -1,27 +1,52 @@
-export const startOfDay = (date = new Date()) => {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
+import {
+  addCalendarDays,
+  addCalendarYears,
+  calendarDayDifference,
+  canonicalDateOnly,
+  dateOnlyInTimeZone,
+  daysBetweenDateOnly,
+  endOfWeekMonday,
+  formatDateOnly,
+  parseDateOnly,
+  startOfWeekMonday as startOfWeekMondayDateOnly,
+} from "@/core/date-only";
+
+export const DEFAULT_OPERATOR_TIME_ZONE = "Pacific/Auckland";
+const validatedOperatorTimeZones = new Set<string>();
+
+export const getOperatorTimeZone = () => {
+  const configured = process.env.ZCVIOS_OPERATOR_TIME_ZONE?.trim();
+  const timeZone = configured || DEFAULT_OPERATOR_TIME_ZONE;
+
+  if (!validatedOperatorTimeZones.has(timeZone)) {
+    // Intl validates IANA time-zone identifiers and throws for an invalid value.
+    dateOnlyInTimeZone(new Date(0), timeZone);
+    validatedOperatorTimeZones.add(timeZone);
+  }
+
+  return timeZone;
 };
 
-export const startOfWeekMonday = (date = new Date()) => {
-  const d = startOfDay(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return d;
-};
+export const todayDate = (
+  now = new Date(),
+  timeZone = getOperatorTimeZone(),
+): Date => parseDateOnly(dateOnlyInTimeZone(now, timeZone));
 
-export const endOfWeekMonday = (date = new Date()) => {
-  const d = startOfWeekMonday(date);
-  d.setDate(d.getDate() + 6);
-  d.setHours(23, 59, 59, 999);
-  return d;
-};
+export const startOfDay = (date = new Date()) => canonicalDateOnly(date);
 
-export const formatISODate = (date: Date) => date.toISOString().slice(0, 10);
+export const startOfWeekMonday = (date = todayDate()) =>
+  startOfWeekMondayDateOnly(date);
 
-export const daysBetween = (a: Date, b: Date) => {
-  const ms = Math.abs(startOfDay(a).getTime() - startOfDay(b).getTime());
-  return Math.floor(ms / (1000 * 60 * 60 * 24));
+export const formatISODate = formatDateOnly;
+export const daysBetween = daysBetweenDateOnly;
+
+export {
+  addCalendarDays,
+  addCalendarYears,
+  calendarDayDifference,
+  canonicalDateOnly,
+  dateOnlyInTimeZone,
+  endOfWeekMonday,
+  formatDateOnly,
+  parseDateOnly,
 };

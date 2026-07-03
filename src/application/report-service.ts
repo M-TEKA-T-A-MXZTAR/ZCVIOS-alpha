@@ -1,24 +1,15 @@
 import type { ReportRepository } from "./ports";
 import { calculateMonthlyReport, calculateWeeklyReport } from "../core/reports";
-
-const startOfDay = (date: Date) => {
-  const value = new Date(date);
-  value.setHours(0, 0, 0, 0);
-  return value;
-};
-
-const endOfWeekMonday = (date: Date) => {
-  const value = startOfDay(date);
-  value.setDate(value.getDate() + 6);
-  value.setHours(23, 59, 59, 999);
-  return value;
-};
+import {
+  addCalendarDays,
+  canonicalDateOnly,
+  endOfWeekMonday,
+} from "../core/date-only";
 
 export const createReportService = (repository: ReportRepository) => ({
   buildWeeklyReport: async (input: { userId: string; weekStart: Date }) => {
-    const weekStart = startOfDay(input.weekStart);
-    const historyStart = new Date(weekStart);
-    historyStart.setDate(historyStart.getDate() - 21);
+    const weekStart = canonicalDateOnly(input.weekStart);
+    const historyStart = addCalendarDays(weekStart, -21);
     const weekEnd = endOfWeekMonday(weekStart);
 
     const snapshot = await repository.getWeeklyReportSnapshot({
@@ -41,8 +32,8 @@ export const createReportService = (repository: ReportRepository) => ({
     const snapshot = await repository.getMonthlyReportSnapshot(input.userId);
 
     return calculateMonthlyReport({
-      now: startOfDay(input.now),
-      createdAt: startOfDay(snapshot.createdAt),
+      now: canonicalDateOnly(input.now),
+      createdAt: canonicalDateOnly(snapshot.createdAt),
       weeks: snapshot.weeks,
       logs: snapshot.logs,
     });

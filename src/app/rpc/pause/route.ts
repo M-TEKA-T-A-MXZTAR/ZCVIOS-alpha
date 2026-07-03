@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
-import { startOfDay } from "@/lib/time";
+import {
+  addCalendarDays,
+  addCalendarYears,
+  parseDateOnly,
+  todayDate,
+} from "@/lib/time";
 import { unauthorized } from "@/lib/http";
 
 const schema = z
@@ -13,9 +18,13 @@ const schema = z
   .refine(
     (data) => {
       if (data.mode !== "custom" || !data.customDate) return true;
-      const maxDate = new Date();
-      maxDate.setFullYear(maxDate.getFullYear() + 1);
-      return new Date(data.customDate).getTime() <= maxDate.getTime();
+
+      try {
+        const maxDate = addCalendarYears(todayDate(), 1);
+        return parseDateOnly(data.customDate).getTime() <= maxDate.getTime();
+      } catch {
+        return false;
+      }
     },
     { message: "Pause end date cannot exceed one year from today", path: ["customDate"] },
   );
@@ -24,7 +33,7 @@ export async function GET() {
   const profile = await requireActiveProfile();
   if (!profile) return unauthorized();
 
-  const now = startOfDay();
+  const now = todayDate();
   const activePause = await prisma.pauseWindow.findFirst({
     where: {
       userId: profile.id,
@@ -47,7 +56,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const input = schema.parse(body);
-    const now = startOfDay();
+    const now = todayDate();
 
     if (input.mode === "resume") {
       await prisma.pauseWindow.updateMany({
@@ -57,14 +66,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, pauseUntil: null });
     }
 
-    let endDate = new Date(now);
-    if (input.mode === "1week") endDate.setDate(endDate.getDate() + 7);
-    if (input.mode === "2weeks") endDate.setDate(endDate.getDate() + 14);
+    let endDate = now;
+    if (input.mode === "1week") endDate = addCalendarDays(now, 7);
+    if (input.mode === "2weeks") endDate = addCalendarDays(now, 14);
     if (input.mode === "custom") {
       if (!input.customDate) {
         return NextResponse.json({ error: "Custom date required" }, { status: 400 });
       }
-      endDate = startOfDay(new Date(input.customDate));
+      endDate = parseDateOnly(input.customDate);
     }
 
     await prisma.pauseWindow.updateMany({

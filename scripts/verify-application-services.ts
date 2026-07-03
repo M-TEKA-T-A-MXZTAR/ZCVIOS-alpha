@@ -8,10 +8,11 @@ import type {
   ReportRepository,
 } from "../src/application/ports";
 import { createReportService } from "../src/application/report-service";
+import { formatDateOnly, parseDateOnly } from "../src/core/date-only";
 import type { Lever, MissionRecord } from "../src/core/domain";
 
-const today = new Date(2026, 5, 30);
-const weekStart = new Date(2026, 5, 29);
+const today = parseDateOnly("2026-06-30");
+const weekStart = parseDateOnly("2026-06-29");
 const weeklyLever: Lever = "Distribution";
 
 const existingMission: MissionRecord = {
@@ -30,7 +31,7 @@ let missionContext: MissionContextSnapshot = {
   commandMode: true,
   weeklyLever,
   lastPauseEnd: null,
-  lastLeverLogDate: new Date(2026, 5, 29),
+  lastLeverLogDate: parseDateOnly("2026-06-29"),
   existingMission,
 };
 
@@ -127,8 +128,8 @@ const run = async () => {
   assert.equal(readSavedMission()?.source, "AI");
   assert.equal(missionState.generatorCalls, 1);
 
-  const firstWeek = new Date(2026, 5, 1);
-  const secondWeek = new Date(2026, 5, 8);
+  const firstWeek = parseDateOnly("2026-06-01");
+  const secondWeek = parseDateOnly("2026-06-08");
   const reportState: { weeklyQuery: WeeklyQuery | null } = { weeklyQuery: null };
 
   const reportRepository: ReportRepository = {
@@ -140,24 +141,24 @@ const run = async () => {
           { weekStart: secondWeek, revenueCents: 12000 },
         ],
         logs: [
-          { date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 },
-          { date: new Date(2026, 5, 9), category: "LEVER", minutes: 120 },
-          { date: new Date(2026, 5, 10), category: "MAINTENANCE", minutes: 60 },
+          { date: parseDateOnly("2026-06-02"), category: "LEVER", minutes: 60 },
+          { date: parseDateOnly("2026-06-09"), category: "LEVER", minutes: 120 },
+          { date: parseDateOnly("2026-06-10"), category: "MAINTENANCE", minutes: 60 },
         ],
         strategy: null,
         fullLoggingEnabled: true,
       };
     },
     getMonthlyReportSnapshot: async () => ({
-      createdAt: new Date(2026, 0, 1, 15, 30),
+      createdAt: parseDateOnly("2026-01-01"),
       weeks: [
         { weekStart: firstWeek, revenueCents: 6000 },
         { weekStart: secondWeek, revenueCents: 12000 },
       ],
       logs: [
-        { date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 },
-        { date: new Date(2026, 5, 9), category: "LEVER", minutes: 120 },
-        { date: new Date(2026, 5, 10), category: "MAINTENANCE", minutes: 60 },
+        { date: parseDateOnly("2026-06-02"), category: "LEVER", minutes: 60 },
+        { date: parseDateOnly("2026-06-09"), category: "LEVER", minutes: 120 },
+        { date: parseDateOnly("2026-06-10"), category: "MAINTENANCE", minutes: 60 },
       ],
     }),
   };
@@ -171,12 +172,13 @@ const run = async () => {
   assert.equal(weeklyReport.focusedEhr, 60);
   assert.equal(weeklyReport.fullLoggingEnabled, true);
   assert.ok(reportState.weeklyQuery);
-  assert.equal(reportState.weeklyQuery.historyStart.getTime(), new Date(2026, 4, 18).getTime());
-  assert.equal(reportState.weeklyQuery.weekEnd.getHours(), 23);
+  assert.equal(formatDateOnly(reportState.weeklyQuery.historyStart), "2026-05-18");
+  assert.equal(formatDateOnly(reportState.weeklyQuery.weekEnd), "2026-06-14");
+  assert.equal(reportState.weeklyQuery.weekEnd.getUTCHours(), 23);
 
   const monthlyReport = await reportService.buildMonthlyReport({
     userId: "local-user",
-    now: new Date(2026, 3, 1, 20, 0),
+    now: parseDateOnly("2026-04-01"),
   });
   assert.equal(monthlyReport.monthsActive, 2);
   assert.equal(monthlyReport.totalRevenue, 180);

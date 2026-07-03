@@ -3,7 +3,7 @@ import { z } from "zod";
 import { LogCategory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
-import { startOfDay } from "@/lib/time";
+import { parseDateOnly, todayDate } from "@/lib/time";
 import { unauthorized } from "@/lib/http";
 
 const schema = z.object({
@@ -44,8 +44,8 @@ export async function POST(req: Request) {
     const user = await prisma.user.findUnique({ where: { id: profile.id } });
     const body = await req.json();
     const input = schema.parse(body);
-    const date = startOfDay(new Date(input.date));
-    const today = startOfDay();
+    const date = parseDateOnly(input.date);
+    const today = todayDate();
 
     if (date.getTime() > today.getTime()) {
       return NextResponse.json({ error: "Future dates are not allowed for logs." }, { status: 400 });
