@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { decryptApiKeyOrNull } from "@/lib/crypto";
+import { serializeDateOnlyTransport } from "@/lib/date-only-transport";
 import { getOrCreateDailyMission } from "@/lib/engine";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
@@ -52,10 +53,12 @@ export async function GET() {
   const result = await getOrCreateDailyMission({ userId: profile.id, apiKey, timeZone: profile.timeZone });
   const meta = await getMeta(profile.id, profile.timeZone);
 
-  return NextResponse.json({
-    ...result,
-    ...meta,
-  });
+  return NextResponse.json(
+    serializeDateOnlyTransport({
+      ...result,
+      ...meta,
+    }),
+  );
 }
 
 export async function POST() {
@@ -71,5 +74,5 @@ export async function POST() {
     forceRegenerate: true,
   });
 
-  return NextResponse.json(result);
+  return NextResponse.json(serializeDateOnlyTransport(result));
 }
