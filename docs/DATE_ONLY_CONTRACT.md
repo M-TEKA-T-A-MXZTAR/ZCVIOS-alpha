@@ -1,6 +1,6 @@
 # ZCVIOS Date-Only and Calendar Contract
 
-**Status:** Active P0.4A foundation  
+**Status:** Active through P0.4B  
 **Established:** 2026-07-03  
 **Audit finding:** AUD-004
 
@@ -8,11 +8,11 @@
 
 ZCVIOS records business calendar dates such as work-log dates, weekly revenue boundaries, mission dates, and pause windows. These values are dates, not instants.
 
-This contract prevents a `YYYY-MM-DD` value from changing meaning because a browser, server, CI runner, or future desktop runtime uses a different UTC offset or observes daylight saving time.
+This contract prevents a `YYYY-MM-DD` value from changing meaning because a browser, server, CI runner, desktop runtime, or user profile uses a different UTC offset or observes daylight saving time.
 
 ## Authoritative date-only representation
 
-The authoritative transport input is:
+The authoritative input and transport output are:
 
 ```text
 YYYY-MM-DD
@@ -24,10 +24,11 @@ Requirements:
 - Gregorian calendar validation
 - invalid dates such as `2026-02-30` are rejected
 - parsing is performed from numeric components, never with `new Date("YYYY-MM-DD")`
+- browser code does not reinterpret a date-only string as an instant
 
 ## Persistence representation
 
-Existing Prisma `DateTime` columns remain unchanged in P0.4A.
+Existing Prisma `DateTime` columns remain unchanged.
 
 A date-only value is persisted as canonical UTC midnight:
 
@@ -35,27 +36,33 @@ A date-only value is persisted as canonical UTC midnight:
 YYYY-MM-DDT00:00:00.000Z
 ```
 
-UTC midnight is a storage encoding only. It does not convert the operator's calendar date into another zone.
+UTC midnight is a storage encoding only. It does not convert the user's calendar date into another zone.
 
-No schema migration or existing-record rewrite is included in this slice. Existing records already stored at canonical midnight remain compatible. Record migration evidence for non-canonical historical data remains a later P0.4 acceptance item.
+Internal application and repository layers may continue using canonical `Date` objects. At JSON and export boundaries, date-only fields are formatted as `YYYY-MM-DD`.
 
-## Operator time zone
-
-The current alpha derives “today” in one configured IANA time zone:
+The intended boundary is:
 
 ```text
-ZCVIOS_OPERATOR_TIME_ZONE
+database canonical Date
+→ application/domain canonical Date
+→ transport YYYY-MM-DD string
 ```
 
-The default is:
+## Profile time zone
+
+Each active profile resolves an IANA time-zone identifier such as:
 
 ```text
 Pacific/Auckland
+Europe/London
+America/New_York
 ```
 
-This matches the current primary operator environment. Invalid IANA identifiers fail explicitly rather than silently falling back.
+Browser detection is a setup suggestion. The stored profile calendar remains authoritative until the user changes it.
 
-A future multi-profile time-zone field is not introduced by this slice. Until that profile-level decision is made, the configured runtime zone is authoritative for generated dates such as today's mission, the current reporting week, and preset pause periods.
+Fixed offsets are not substitutes for IANA identifiers because daylight-saving rules can change during the year.
+
+Existing profiles without a saved calendar record use the neutral migration value `UTC`.
 
 ## Calendar arithmetic
 
@@ -69,47 +76,87 @@ Calendar operations use UTC date components on canonical date-only values:
 
 Fixed millisecond subtraction is not used to represent business calendar days.
 
-## Applied boundaries in P0.4A
+## Transport contract
 
-The contract is applied to:
+The shared date-only transport serializer recursively normalizes named business-calendar fields, including:
 
-- work-log input parsing and future-date comparison
-- weekly revenue input parsing and Monday normalization
-- preset and custom pause dates
-- daily mission generation and inactivity calculation
-- weekly report history windows
-- weekly strategy history windows
-- weekly report calculations
+- `date`
+- `weekStart`
+- `weekWindowEnd`
+- `pauseUntil`
+- `startDate`
+- `endDate`
+- `lastPauseEnd`
+- `lastLeverLogDate`
+- `historyStart`
+- `weekEnd`
+
+Null values remain null.
+
+Genuine timestamps such as `createdAt`, `updatedAt`, and `exportedAt` remain full ISO-8601 timestamps.
+
+The transport contract is applied to:
+
+- work-log responses
+- weekly revenue responses
+- mission responses
+- pause responses
+- weekly, weekly-review, and monthly report responses
+- authenticated data export
+
+## Historical-record safeguard
+
+`isCanonicalDateOnlyStorage(date)` detects whether a stored date-only value is encoded at UTC midnight.
+
+`normalizeStoredDateOnly(date)` computes the canonical UTC-midnight representation while preserving the stored UTC calendar components.
+
+The command:
+
+```bash
+npm run audit:date-only-storage
+```
+
+is read-only. It reports:
+
+- model and field
+- record ID
+- original timestamp
+- proposed canonical timestamp
+- date-only value
+- total non-canonical count
+
+It does not update production or development records.
+
+Any future automatic repair requires a separate bounded milestone with backup, dry-run, transaction, and explicit operator approval.
 
 ## Verification
 
-`scripts/verify-date-only-contract.ts` proves:
+`scripts/verify-date-only-contract.ts` proves parsing, timezone, DST, week-boundary, branded-string, and calendar-arithmetic behaviour.
 
-- strict parsing and invalid-date rejection
-- canonical UTC-midnight storage encoding
-- positive and negative UTC-offset behaviour
-- New York DST spring transition stability
-- Auckland DST autumn transition stability
-- Monday week boundaries
-- inclusive Sunday week-end boundaries
-- signed and absolute calendar-day differences
-- leap-day year adjustment
+`scripts/verify-date-only-transport.ts` proves:
 
-Application-service fixtures also use explicit date-only parsing and UTC assertions so their result does not depend on the machine time zone.
+- date-only response formatting
+- null preservation
+- timestamp preservation
+- nested response normalization
+- canonical storage detection
+- canonical normalization
+- transport stability across Auckland, London, Honolulu, and New York contexts
+
+Application-service fixtures continue to use explicit date-only parsing and UTC assertions.
 
 ## Explicit exclusions
 
-P0.4A does not include:
+P0.4B does not include:
 
-- response-field normalization from ISO timestamps to date-only strings
-- browser display-locale changes
-- per-user time-zone persistence or UI
 - currency code or minor-unit contracts
 - currency conversion or exchange rates
 - tax handling
+- automatic historical database repair
+- Prisma date-column conversion to text
 - route atomicity or typed-error work
 - pause past-date validation under AUD-005
-- Prisma schema changes or record rewrites
-- desktop implementation
+- desktop installation or packaging changes
+- cloud synchronization
 
-AUD-004 therefore remains active until response transport and historical-record/default behaviour are also proven.
+AUD-004 is substantially closed for active parsing, arithmetic, profile timezone, response transport, export, and read-only historical detection. Automatic repair of any discovered non-canonical historical records remains separately controlled.
