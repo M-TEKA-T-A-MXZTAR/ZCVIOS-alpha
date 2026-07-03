@@ -176,17 +176,29 @@ export const calculateMonthlyReport = ({
     ),
   );
 
-  const totalRevenue =
+  const totalRevenueCents =
     weeks.length === 0
       ? null
-      : Number((weeks.reduce((acc, item) => acc + item.revenueCents, 0) / 100).toFixed(2));
-  const totalHours =
+      : weeks.reduce((acc, item) => acc + item.revenueCents, 0);
+
+  const totalMinutes =
     logs.length === 0
       ? null
-      : Number((logs.reduce((acc, item) => acc + item.minutes, 0) / 60).toFixed(2));
+      : logs.reduce((acc, item) => acc + item.minutes, 0);
+
+  const totalRevenue =
+    totalRevenueCents === null
+      ? null
+      : Number((totalRevenueCents / 100).toFixed(2));
+
+  const totalHours =
+    totalMinutes === null
+      ? null
+      : Number((totalMinutes / 60).toFixed(2));
+
   const averageEhrMetric = calculateEhrAvailability(
-    totalRevenue === null ? null : Math.round(totalRevenue * 100),
-    totalHours ?? 0,
+    totalRevenueCents,
+    totalMinutes === null ? 0 : totalMinutes / 60,
   );
 
   const trend = weeks.map((week, index) => {

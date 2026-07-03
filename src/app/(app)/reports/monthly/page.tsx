@@ -7,10 +7,11 @@ import { toast } from "sonner";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
-
-type ValueAvailability = "available" | "missing";
-type EhrAvailability = "available" | "missing_revenue" | "missing_hours";
-type SlopeAvailability = "available" | "insufficient_history";
+import type {
+  EhrAvailability,
+  SlopeAvailability,
+  ValueAvailability,
+} from "@/core/reports";
 
 type Monthly = {
   monthsActive: number;

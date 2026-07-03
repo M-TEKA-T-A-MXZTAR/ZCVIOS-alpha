@@ -506,4 +506,15 @@ assert.equal(missingRevenueMonthlyReport.averageEhrStatus, "missing_revenue");
 assert.equal(missingRevenueMonthlyReport.slopeStatus, "insufficient_history");
 assert.deepEqual(missingRevenueMonthlyReport.trend, []);
 
+const roundingMonthlyReport = calculateMonthlyReport({
+  now: new Date(2026, 6, 1),
+  createdAt: new Date(2026, 5, 1),
+  weeks: [{ ...weeklyRevenues[0]!, revenueCents: 6000 }],
+  logs: [{ date: new Date(2026, 5, 2), category: "LEVER", minutes: 1 }],
+});
+assert.equal(roundingMonthlyReport.totalRevenue, 60);
+assert.equal(roundingMonthlyReport.totalHours, 0.02);
+assert.equal(roundingMonthlyReport.averageEhr, 3600);
+assert.equal(roundingMonthlyReport.averageEhrStatus, "available");
+
 console.log("PASS: deterministic core workflows verified.");

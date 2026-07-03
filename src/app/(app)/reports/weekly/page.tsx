@@ -6,10 +6,11 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-
-type ValueAvailability = "available" | "missing";
-type EhrAvailability = "available" | "missing_revenue" | "missing_hours";
-type SlopeAvailability = "available" | "insufficient_history";
+import type {
+  EhrAvailability,
+  SlopeAvailability,
+  ValueAvailability,
+} from "@/core/reports";
 
 type Report = {
   revenue: number | null;
