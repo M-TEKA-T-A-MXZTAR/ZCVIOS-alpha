@@ -3,6 +3,7 @@ import type {
   WeeklyPlanRecord,
   WeeklyRevenueRecord,
 } from "@/core/domain";
+import { endOfWeekMonday } from "@/core/date-only";
 import {
   calcEhr,
   illustrativeScenarioRange,
@@ -22,13 +23,6 @@ export const ILLUSTRATIVE_SCENARIO_NOTICE =
 export type ValueAvailability = "available" | "missing";
 export type EhrAvailability = "available" | "missing_revenue" | "missing_hours";
 export type SlopeAvailability = "available" | "insufficient_history";
-
-const endOfWeekMonday = (date: Date) => {
-  const end = new Date(date);
-  end.setDate(end.getDate() + 6);
-  end.setHours(23, 59, 59, 999);
-  return end;
-};
 
 const calculateEhrAvailability = (revenueCents: number | null, hours: number) => {
   if (revenueCents === null) {
