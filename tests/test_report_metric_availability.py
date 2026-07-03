@@ -1,7 +1,15 @@
+import os
 import time
 from datetime import date
 
+import pytest
 import requests
+
+
+@pytest.fixture(scope="session")
+def base_url() -> str:
+    value = os.environ.get("REACT_APP_BACKEND_URL", "http://localhost:3000")
+    return value.rstrip("/")
 
 
 def login_session(base_url: str, email: str, password: str) -> requests.Session:
