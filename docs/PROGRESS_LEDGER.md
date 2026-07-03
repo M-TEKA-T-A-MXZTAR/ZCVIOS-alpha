@@ -37,16 +37,16 @@ The ledger is append-only in meaning:
 | Field | Value |
 |---|---|
 | Audited main | `bbf8c002dd9d63c5cbdd5c20786898409c012e8b` |
-| Latest merged milestone PR | #75 |
-| Current main merge commit | `36b2533aa6ff92c6ec954bd72a241df5b007fc98` |
-| Active reliability work | Draft PR #76 / `pr76` — zero-baseline strategy slope |
+| Latest merged milestone PR | #76 |
+| Current main merge commit | `660fc43d455bc97d6835d76e43dcec6a7263b819` |
+| Active reliability work | Draft PR #77 / `pr77` — focused execution category contract |
 | Browser runtime | Operational alpha; reliability repair required |
 | Desktop runtime | M8.1 operator baseline implemented; parity incomplete |
 | Linux packaging | Debian/AppImage test-build capability |
 | Windows packaging | Planned |
 | macOS packaging | Planned |
 | Desktop AI | Planned; no provider runtime implemented |
-| Active critical path | P0.3 metric correctness — complete AUD-001 without deciding AUD-002 |
+| Active critical path | P0.3 metric correctness — resolve AUD-002 focused-work semantics |
 | Supported public release | None |
 
 ## Historical milestone register
@@ -72,6 +72,7 @@ The ledger is append-only in meaning:
 | #71 | CI policy and cost control | Consolidated root CI, pinned actions, bounded jobs, and cancelled stale runs | Merged / P0.2C complete |
 | #72 | Shared Node and React alignment | Pinned Node 22.18.0, aligned React, and added toolchain policy verification | Merged / P0.2D1 complete |
 | #75 | Zero-hour report correction | Removed fictitious report hours and added deterministic no-log fixtures | Merged / AUD-001 partially resolved |
+| #76 | Neutral zero-baseline strategy slope | Removed residual synthetic hours and false negative zero-baseline slopes | Merged / AUD-001 resolved |
 
 ## PR #67 evidence record
 
@@ -94,7 +95,7 @@ The ledger is append-only in meaning:
 | Weekly lever | Deterministic plus optional OpenAI | Not implemented | Metric/domain repair required |
 | Daily mission | Template/AI/reset | Not implemented | Desktop M8.6 |
 | Pause mode | Implemented with validation gap | Not implemented | Reliability repair required |
-| Weekly/monthly reports | Zero-hour calculation corrected; category contract unresolved | Not implemented | P0.3 active |
+| Weekly/monthly reports | Zero-hour corrections merged; focused category contract active | Not implemented | P0.3 active |
 | Export | JSON but incomplete/unversioned | Not implemented | Blocked by P0.6 |
 | Backup/import | Incomplete | Not implemented | Required before browser retirement |
 | Local Ollama | Not implemented | Not implemented | Phase 4 |
@@ -110,8 +111,8 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 
 | ID | Severity | Summary | Status | Target |
 |---|---|---|---|---|
-| AUD-001 | P1 | Reports fabricate one hour when none is logged | Partially resolved by PR #75; strategy history and zero-baseline slope active on `pr76` | P0.3 |
-| AUD-002 | P1 | Focused-work category definition conflicts | Decision required | P0.3/P0.7 |
+| AUD-001 | P1 | Reports fabricate one hour when none is logged | Resolved by PRs #75 and #76 | P0.3 |
+| AUD-002 | P1 | Focused-work category definition conflicts | Active in draft PR #77; contract defines `LEVER` + `ASSET_BUILD` | P0.3/P0.7 |
 | AUD-003 | P1 | Revenue save and strategy calculation are not atomic | Proposed | P0.5 |
 | AUD-004 | P1 | Date-only/time-zone/DST contract is unsafe | Proposed | P0.4 |
 | AUD-005 | P2 | Past custom pause dates accepted | Proposed | P0.5 |
@@ -149,6 +150,7 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 | DEC-007 | One bounded outcome per PR | Approved |
 | DEC-008 | Do not label a platform Supported without complete native evidence | Approved |
 | DEC-009 | Master plan controls order; progress ledger controls status | Approved by merged PR #68 |
+| DEC-010 | Focused execution includes `LEVER` and `ASSET_BUILD`; total execution includes all categories | Active in draft PR #77 |
 
 ## Active queue
 
@@ -156,7 +158,7 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 |---:|---|---|---|
 | 1 | P0.1 planning controls | Merged / complete | Audit, plan, ledger linked and merged |
 | 2 | P0.2 repository hygiene and reproducible verification | Partially complete — AUD-018 lockfile and AUD-019 network-disabled proof remain | Residual evidence completed in separate bounded work |
-| 3 | P0.3 metric correctness | Active — AUD-001 residual strategy/slope slice on `pr76` | Zero/missing/focused metric fixtures pass |
+| 3 | P0.3 metric correctness | Active — focused execution category contract in draft PR #77 | Zero/missing/focused metric fixtures pass |
 | 4 | P0.4 date/currency contracts | Blocked by P0.3 decisions | Date/time-zone/currency fixtures pass |
 | 5 | P0.5 route atomicity/errors | Blocked | Partial-failure and typed-error tests pass |
 | 6 | P0.6 export/privacy portability | Blocked | Complete versioned export/deletion proof |
@@ -378,3 +380,25 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 - **Status after:** P0.3 Active — final AUD-001 calculation slice prepared but unverified
 - **Unresolved risk:** AUD-002 focused-work category definition and AUD-022 projection language remain separate decisions
 - **Next allowed action:** Inspect final-head checks and review findings; repair only concrete defects before merge consideration
+
+### LED-2026-07-03-020 — Residual zero-baseline metric slice merged
+
+- **Milestone / audit IDs:** P0.3; AUD-001
+- **Status before:** PR #76 was under draft review after the residual strategy/slope correction and ledger-status repairs
+- **Change:** PR #76 merged with actual zero strategy hours, neutral zero-baseline slopes, deterministic fixtures, and authenticated two-week no-log verification
+- **PR / commit:** #76 / `660fc43d455bc97d6835d76e43dcec6a7263b819`; final head `df4f6f3650f79d92fc05ebe47c929d6da27b82e5`
+- **Verification performed:** Dependency review and final-head `zcvios-ci` completed successfully; all review threads were resolved before merge
+- **Status after:** AUD-001 Resolved
+- **Unresolved risk:** Focused category meaning under AUD-002 and projection language under AUD-022 remain open
+- **Next allowed action:** Resolve AUD-002 as one explicit category and naming contract
+
+### LED-2026-07-03-021 — Focused execution category contract prepared
+
+- **Milestone / audit IDs:** P0.3; AUD-002
+- **Status before:** Code counted `LEVER` plus `ASSET_BUILD` while the historical v1.2.0 work queue said focused yield used `LEVER` only; internal names still said `leverHours` and `leverEhr`
+- **Change:** Prepared draft PR #77 to define focused execution as `LEVER` plus `ASSET_BUILD`, rename internal and weekly-report fields to `focusedHours` and `focusedEhr`, add a dedicated metric contract, supersede the old work-queue statement, and add pure-core plus authenticated browser fixtures
+- **PR / branch:** #77 / `pr77` — draft
+- **Verification requested:** Dependency review and one final root `zcvios-ci` run covering deterministic contracts, lint, production build, Prisma, and isolated integration tests
+- **Status after:** AUD-002 Active / implemented on branch, pending final-head verification and review
+- **Unresolved risk:** Explicit missing metric states and AUD-022 projection language remain separate P0.3 work; no desktop report implementation is included
+- **Next allowed action:** Inspect the bounded diff, final-head checks, and review findings; repair only concrete focused-contract defects before merge consideration
