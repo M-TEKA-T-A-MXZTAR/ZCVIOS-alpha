@@ -8,14 +8,35 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 
+type ValueAvailability = "available" | "missing";
+type EhrAvailability = "available" | "missing_revenue" | "missing_hours";
+type SlopeAvailability = "available" | "insufficient_history";
+
 type Monthly = {
   monthsActive: number;
-  totalRevenue: number;
-  totalHours: number;
-  averageEhr: number;
-  slope: number;
-  trend: Array<{ period: string; revenue: number; ehr: number }>;
+  totalRevenue: number | null;
+  totalRevenueStatus: ValueAvailability;
+  totalHours: number | null;
+  totalHoursStatus: ValueAvailability;
+  averageEhr: number | null;
+  averageEhrStatus: EhrAvailability;
+  slope: number | null;
+  slopeStatus: SlopeAvailability;
+  trend: Array<{
+    period: string;
+    revenue: number;
+    ehr: number | null;
+    ehrStatus: EhrAvailability;
+  }>;
   notes: string[];
+};
+
+const formatAverageYield = (report: Monthly) => {
+  if (report.averageEhrStatus === "available" && report.averageEhr !== null) {
+    return `${report.averageEhr} units/hr`;
+  }
+  if (report.averageEhrStatus === "missing_revenue") return "No revenue recorded";
+  return "No hours logged";
 };
 
 export default function MonthlyReportPage() {
@@ -46,25 +67,34 @@ export default function MonthlyReportPage() {
             <Card testId="monthly-report-total-revenue-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Total revenue</p>
               <p className="font-heading mt-2 text-3xl font-black" data-testid="monthly-report-total-revenue-value">
-                ${report.totalRevenue.toFixed(2)}
+                {report.totalRevenueStatus === "available" && report.totalRevenue !== null
+                  ? `$${report.totalRevenue.toFixed(2)}`
+                  : "No revenue recorded"}
               </p>
             </Card>
             <Card testId="monthly-report-total-hours-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Total hours</p>
               <p className="font-heading mt-2 text-3xl font-black" data-testid="monthly-report-total-hours-value">
-                {report.totalHours}
+                {report.totalHoursStatus === "available" && report.totalHours !== null
+                  ? report.totalHours
+                  : "No hours logged"}
               </p>
             </Card>
             <Card testId="monthly-report-average-ehr-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Average Session Yield</p>
               <p className="font-heading mt-2 text-3xl font-black" data-testid="monthly-report-average-ehr-value">
-                {report.averageEhr} units/hr
+                {formatAverageYield(report)}
               </p>
             </Card>
           </section>
 
           <Card testId="monthly-report-chart-card">
             <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Trend summary</p>
+            <p className="mt-2 text-sm text-zinc-400" data-testid="monthly-report-slope-status">
+              {report.slopeStatus === "available" && report.slope !== null
+                ? `Recent slope: ${report.slope}%`
+                : "Insufficient history for a trend slope"}
+            </p>
             <div className="mt-4 h-72" data-testid="monthly-report-trend-chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={320} minHeight={240}>
                 <LineChart data={report.trend}>
