@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { decryptApiKeyOrNull } from "@/lib/crypto";
+import { serializeDateOnlyTransport } from "@/lib/date-only-transport";
 import { runStrategyOnWeeklyRevenueSave } from "@/lib/engine";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
@@ -38,28 +39,30 @@ export async function GET() {
     }),
   ]);
 
-  return NextResponse.json({
-    weekStart,
-    currentRevenue: current ? current.revenueCents / 100 : null,
-    currentSignals: {
-      trafficSessions: current?.trafficSessions ?? null,
-      leadsGenerated: current?.leadsGenerated ?? null,
-      closedSales: current?.closedSales ?? null,
-      churnedCustomers: current?.churnedCustomers ?? null,
-      grossMarginPct: current?.grossMarginPct ?? null,
-    },
-    currentLever: strategy?.selectedLever ?? "Distribution",
-    recent: recent.map((item) => ({
-      weekStart: item.weekStart,
-      revenue: item.revenueCents / 100,
-      trafficSessions: item.trafficSessions,
-      leadsGenerated: item.leadsGenerated,
-      closedSales: item.closedSales,
-      churnedCustomers: item.churnedCustomers,
-      grossMarginPct: item.grossMarginPct,
-      strategyTriggered: item.strategyTriggered,
-    })),
-  });
+  return NextResponse.json(
+    serializeDateOnlyTransport({
+      weekStart,
+      currentRevenue: current ? current.revenueCents / 100 : null,
+      currentSignals: {
+        trafficSessions: current?.trafficSessions ?? null,
+        leadsGenerated: current?.leadsGenerated ?? null,
+        closedSales: current?.closedSales ?? null,
+        churnedCustomers: current?.churnedCustomers ?? null,
+        grossMarginPct: current?.grossMarginPct ?? null,
+      },
+      currentLever: strategy?.selectedLever ?? "Distribution",
+      recent: recent.map((item) => ({
+        weekStart: item.weekStart,
+        revenue: item.revenueCents / 100,
+        trafficSessions: item.trafficSessions,
+        leadsGenerated: item.leadsGenerated,
+        closedSales: item.closedSales,
+        churnedCustomers: item.churnedCustomers,
+        grossMarginPct: item.grossMarginPct,
+        strategyTriggered: item.strategyTriggered,
+      })),
+    }),
+  );
 }
 
 export async function POST(req: Request) {
