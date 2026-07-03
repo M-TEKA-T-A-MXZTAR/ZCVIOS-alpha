@@ -4,6 +4,7 @@ export interface ActiveProfile {
   id: string;
   displayName: string | null;
   email: string | null;
+  timeZone: string;
   source: ActiveProfileSource;
 }
 
