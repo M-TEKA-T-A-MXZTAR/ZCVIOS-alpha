@@ -37,16 +37,16 @@ The ledger is append-only in meaning:
 | Field | Value |
 |---|---|
 | Audited main | `bbf8c002dd9d63c5cbdd5c20786898409c012e8b` |
-| Latest merged milestone PR | #77 |
-| Current main merge commit | `c14db7194fe67818c57a1976d7ad04dd54942700` |
-| Active reliability work | Draft PR #78 / `pr78` — explicit report metric availability |
+| Latest merged milestone PR | #78 |
+| Current main merge commit | `4ff03798110cdbfa97ab0e4f69e86e2e118ef30b` |
+| Active reliability work | Draft PR #79 / `fix/scenario-language` — non-predictive scenario contract |
 | Browser runtime | Operational alpha; reliability repair required |
 | Desktop runtime | M8.1 operator baseline implemented; parity incomplete |
 | Linux packaging | Debian/AppImage test-build capability |
 | Windows packaging | Planned |
 | macOS packaging | Planned |
 | Desktop AI | Planned; no provider runtime implemented |
-| Active critical path | P0.3 metric correctness — distinguish missing inputs from recorded zero |
+| Active critical path | P0.3 metric correctness — resolve AUD-022 scenario language |
 | Supported public release | None |
 
 ## Historical milestone register
@@ -74,6 +74,7 @@ The ledger is append-only in meaning:
 | #75 | Zero-hour report correction | Removed fictitious report hours and added deterministic no-log fixtures | Merged / AUD-001 partially resolved |
 | #76 | Neutral zero-baseline strategy slope | Removed residual synthetic hours and false negative zero-baseline slopes | Merged / AUD-001 resolved |
 | #77 | Focused execution category contract | Defined `LEVER` plus `ASSET_BUILD`, aligned names, history, reports, and fixtures | Merged / AUD-002 resolved |
+| #78 | Explicit metric availability | Distinguished missing inputs from recorded zero and added availability statuses | Merged / P0.3 availability contract |
 
 ## PR #67 evidence record
 
@@ -96,7 +97,7 @@ The ledger is append-only in meaning:
 | Weekly lever | Deterministic plus optional OpenAI | Not implemented | Metric/domain repair required |
 | Daily mission | Template/AI/reset | Not implemented | Desktop M8.6 |
 | Pause mode | Implemented with validation gap | Not implemented | Reliability repair required |
-| Weekly/monthly reports | Zero-hour and focused-category contracts merged; explicit availability active | Not implemented | P0.3 active |
+| Weekly/monthly reports | Zero-hour, focused-category, and availability contracts merged; scenario contract active | Not implemented | P0.3 active |
 | Export | JSON but incomplete/unversioned | Not implemented | Blocked by P0.6 |
 | Backup/import | Incomplete | Not implemented | Required before browser retirement |
 | Local Ollama | Not implemented | Not implemented | Phase 4 |
@@ -133,7 +134,7 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 | AUD-019 | P2 | Remote fonts weaken reproducible/offline builds | Implemented by PR #70; offline build proof pending | P0.2 |
 | AUD-020 | P1 | Currency and locale are not authoritative data | Decision required | P0.4 |
 | AUD-021 | P2 | Work logs are not full CRUD | Proposed | P0.7/P1.3 |
-| AUD-022 | P2 | Projection language risks predictive claims | Proposed | P0.3 |
+| AUD-022 | P2 | Projection language risks predictive claims | Active in draft PR #79 | P0.3 |
 | AUD-023 | P2 | Export has no schema/application version | Proposed | P0.6 |
 | AUD-024 | P3 | Public description/topics are stale | Proposed | P0.7 |
 | AUD-025 | P2 | Changelog/release notes omit desktop programme | Proposed | P0.7 |
@@ -152,7 +153,8 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 | DEC-008 | Do not label a platform Supported without complete native evidence | Approved |
 | DEC-009 | Master plan controls order; progress ledger controls status | Approved by merged PR #68 |
 | DEC-010 | Focused execution includes `LEVER` and `ASSET_BUILD`; total execution includes all categories | Approved by merged PR #77 |
-| DEC-011 | Missing revenue or hours return null with explicit status; recorded zero remains available | Active in draft PR #78 |
+| DEC-011 | Missing revenue or hours return null with explicit status; recorded zero remains available | Approved by merged PR #78 |
+| DEC-012 | Scenario ranges are illustrative sensitivity calculations, not forecasts or guarantees | Active in draft PR #79 |
 
 ## Active queue
 
@@ -160,7 +162,7 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 |---:|---|---|---|
 | 1 | P0.1 planning controls | Merged / complete | Audit, plan, ledger linked and merged |
 | 2 | P0.2 repository hygiene and reproducible verification | Partially complete — AUD-018 lockfile and AUD-019 network-disabled proof remain | Residual evidence completed in separate bounded work |
-| 3 | P0.3 metric correctness | Active — explicit metric availability in draft PR #78 | Zero/missing/focused metric fixtures pass |
+| 3 | P0.3 metric correctness | Active — non-predictive scenario contract in draft PR #79 | Scenario bounds and language fixtures pass |
 | 4 | P0.4 date/currency contracts | Blocked by P0.3 decisions | Date/time-zone/currency fixtures pass |
 | 5 | P0.5 route atomicity/errors | Blocked | Partial-failure and typed-error tests pass |
 | 6 | P0.6 export/privacy portability | Blocked | Complete versioned export/deletion proof |
@@ -426,3 +428,25 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 - **Status after:** P0.3 Active / implemented on branch, pending final-head verification and review
 - **Unresolved risk:** AUD-022 projection/scenario language remains separate; no date, currency, desktop, export, AI-provider, or packaging work is included
 - **Next allowed action:** Review the bounded diff, open draft PR #78, then stop GitHub requests until explicitly asked to check it
+
+### LED-2026-07-03-024 — Explicit metric availability slice merged
+
+- **Milestone / audit IDs:** P0.3
+- **Status before:** PR #78 was under review after availability, display-rounding, and shared-status-type repairs
+- **Change:** PR #78 merged with nullable metric values, explicit availability statuses, raw-unit monthly EHR calculation, and browser evidence distinguishing missing data from recorded zero
+- **PR / commit:** #78 / `4ff03798110cdbfa97ab0e4f69e86e2e118ef30b`; final head `dc7d48b2d17f02190cc1b41de44a32442a54e09e`
+- **Verification performed:** Merge state and commit identifiers confirmed from PR metadata; final-head workflow results were not re-polled in this step
+- **Status after:** DEC-011 Approved; availability contract merged
+- **Unresolved risk:** AUD-022 scenario language remained open
+- **Next allowed action:** Replace predictive projection wording with an explicit illustrative scenario contract
+
+### LED-2026-07-03-025 — Non-predictive scenario slice prepared
+
+- **Milestone / audit IDs:** P0.3; AUD-022
+- **Status before:** Weekly reports exposed a `projection` field and described calculated values as projected performance; declining slopes could also return reversed low/high bounds
+- **Change:** Prepared draft PR #79 to replace projection terminology with `scenarioRange` and `scenarioNotice`, label browser/PDF output as illustrative rather than predictive, order positive and negative bounds, and add deterministic plus authenticated response fixtures
+- **PR / branch:** #79 / `fix/scenario-language` — draft
+- **Verification requested:** Dependency review and one final root `zcvios-ci` run covering scenario verification, lint, production build, Prisma, and isolated integration tests
+- **Status after:** AUD-022 Active / implemented on branch, pending final-head verification and review
+- **Unresolved risk:** P0.4 date/time-zone/currency contracts remain separate; no route atomicity, export, desktop, AI-provider, lockfile, or packaging work is included
+- **Next allowed action:** Perform one pre-PR scope review, open draft PR #79, then stop all GitHub requests until explicitly asked to inspect it
