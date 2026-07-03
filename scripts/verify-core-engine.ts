@@ -47,6 +47,8 @@ assert.equal(calcEhr(30000, 2), 150);
 assert.equal(calcEhr(30000, 0), 0);
 assert.equal(rollingSlope([100, 110, 120]), 10);
 assert.equal(rollingSlope([100]), 0);
+assert.equal(rollingSlope([0, 0]), 0);
+assert.equal(rollingSlope([0, 100]), 0);
 
 assert.equal(stageFromEhr(20), "Survival");
 assert.equal(stageFromEhr(35), "Stability");
@@ -300,6 +302,19 @@ assert.equal(noLogWeeklyReport.leverEhr, 0);
 assert.equal(noLogWeeklyReport.totalEhr, 0);
 assert.deepEqual(noLogWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
 
+const twoWeekNoLogWeeklyReport = calculateWeeklyReport({
+  weekStart: secondWeek,
+  revenues: weeklyRevenues,
+  logs: [],
+  strategy: null,
+  fullLoggingEnabled: true,
+});
+assert.equal(twoWeekNoLogWeeklyReport.slope, 0);
+assert.deepEqual(twoWeekNoLogWeeklyReport.chartData, [
+  { week: "W1", revenue: 60, ehr: 0 },
+  { week: "W2", revenue: 120, ehr: 0 },
+]);
+
 const maintenanceOnlyLogs: DatedWorkLogRecord[] = [
   { date: new Date(2026, 5, 2), category: "MAINTENANCE", minutes: 60 },
 ];
@@ -323,6 +338,18 @@ const noLogMonthlyReport = calculateMonthlyReport({
 assert.equal(noLogMonthlyReport.totalHours, 0);
 assert.equal(noLogMonthlyReport.averageEhr, 0);
 assert.deepEqual(noLogMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
+
+const twoWeekNoLogMonthlyReport = calculateMonthlyReport({
+  now: new Date(2026, 6, 1),
+  createdAt: new Date(2026, 5, 1),
+  weeks: weeklyRevenues,
+  logs: [],
+});
+assert.equal(twoWeekNoLogMonthlyReport.slope, 0);
+assert.deepEqual(twoWeekNoLogMonthlyReport.trend, [
+  { period: "W1", revenue: 60, ehr: 0 },
+  { period: "W2", revenue: 120, ehr: 0 },
+]);
 
 const maintenanceOnlyMonthlyReport = calculateMonthlyReport({
   now: new Date(2026, 6, 1),
