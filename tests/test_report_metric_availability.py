@@ -69,6 +69,9 @@ def test_weekly_report_distinguishes_missing_metrics_from_recorded_zero(base_url
         assert missing_report["totalEhrStatus"] == "missing_revenue"
         assert missing_report["slope"] is None
         assert missing_report["slopeStatus"] == "insufficient_history"
+        assert missing_report["scenarioRange"] is None
+        assert "not a forecast" in missing_report["scenarioNotice"].lower()
+        assert "projection" not in missing_report
 
         today = date.today().isoformat()
         log_response = session.post(
@@ -106,6 +109,9 @@ def test_weekly_report_distinguishes_missing_metrics_from_recorded_zero(base_url
         assert zero_report["totalEhrStatus"] == "available"
         assert zero_report["slope"] is None
         assert zero_report["slopeStatus"] == "insufficient_history"
+        assert zero_report["scenarioRange"] is None
+        assert "not a forecast" in zero_report["scenarioNotice"].lower()
+        assert "projection" not in zero_report
     finally:
         if session is not None:
             try:

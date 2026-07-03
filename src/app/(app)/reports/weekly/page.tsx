@@ -32,7 +32,8 @@ type Report = {
   targetRange: { min: number; max: number; guidance: string } | null;
   momentum: string | null;
   stage: string | null;
-  projection: { low: number; high: number } | null;
+  scenarioRange: { low: number; high: number } | null;
+  scenarioNotice: string;
   lever: string;
   bottleneckNote: string;
   growthStatus: string;
@@ -98,9 +99,9 @@ const formatSlope = (report: Report) =>
     ? `${report.slope}%`
     : "Insufficient history";
 
-const formatProjection = (report: Report) => {
-  if (report.projection) {
-    return `${report.projection.low} - ${report.projection.high} projected units/hr`;
+const formatScenario = (report: Report) => {
+  if (report.scenarioRange) {
+    return `If a reduced version of the recent slope repeated: ${report.scenarioRange.low} - ${report.scenarioRange.high} units/hr`;
   }
   if (report.focusedEhrStatus === "missing_revenue") return "No revenue recorded";
   if (report.focusedEhrStatus === "missing_hours") return "No focused hours logged";
@@ -198,7 +199,8 @@ export default function WeeklyReportPage() {
           ],
           ["Momentum", payload.report.momentum ?? "Insufficient history"],
           ["Stage", payload.report.stage ?? "Unavailable"],
-          ["Projection (conditional)", formatProjection(payload.report)],
+          ["Illustrative scenario (not a forecast)", formatScenario(payload.report)],
+          ["Scenario notice", payload.report.scenarioNotice],
           ["Traffic sessions", `${payload.report.weeklySignals.trafficSessions ?? "-"}`],
           ["Leads generated", `${payload.report.weeklySignals.leadsGenerated ?? "-"}`],
           ["Closed sales", `${payload.report.weeklySignals.closedSales ?? "-"}`],
@@ -336,10 +338,13 @@ export default function WeeklyReportPage() {
                 {report.momentum ?? "Insufficient history"}
               </p>
             </div>
-            <div data-testid="weekly-report-projection-row">
-              <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Projection (conditional)</p>
-              <p className="mt-1 text-lg" data-testid="weekly-report-projection-value">
-                {formatProjection(report)}
+            <div data-testid="weekly-report-scenario-row">
+              <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Illustrative scenario</p>
+              <p className="mt-1 text-lg" data-testid="weekly-report-scenario-value">
+                {formatScenario(report)}
+              </p>
+              <p className="mt-2 text-xs text-zinc-500" data-testid="weekly-report-scenario-notice">
+                {report.scenarioNotice}
               </p>
             </div>
             <div className="md:col-span-2" data-testid="weekly-report-bottleneck-row">

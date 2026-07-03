@@ -66,11 +66,15 @@ export const weeklyHours = (logs: WorkLogRecord[]) => {
   };
 };
 
-export const projectionRange = (currentEhr: number, slopePercent: number) => {
-  const conservative = slopePercent * 0.6;
-  const low = Number((currentEhr * (1 + conservative / 100 * 0.75)).toFixed(2));
-  const high = Number((currentEhr * (1 + conservative / 100 * 1.25)).toFixed(2));
-  return { low, high };
+export const illustrativeScenarioRange = (currentEhr: number, slopePercent: number) => {
+  const reducedSlope = slopePercent * 0.6;
+  const firstBound = Number((currentEhr * (1 + reducedSlope / 100 * 0.75)).toFixed(2));
+  const secondBound = Number((currentEhr * (1 + reducedSlope / 100 * 1.25)).toFixed(2));
+
+  return {
+    low: Math.min(firstBound, secondBound),
+    high: Math.max(firstBound, secondBound),
+  };
 };
 
 export const defaultLeverByHeuristic = (

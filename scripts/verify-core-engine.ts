@@ -17,7 +17,7 @@ import {
   defaultLeverByHeuristic,
   FOCUSED_WORK_CATEGORIES,
   momentumStatus,
-  projectionRange,
+  illustrativeScenarioRange,
   rollingSlope,
   stageFromEhr,
   stageTarget,
@@ -63,7 +63,7 @@ assert.deepEqual(stageTarget("Stability"), {
 assert.equal(momentumStatus(2, { min: 3, max: 6 }), "below required slope");
 assert.equal(momentumStatus(4, { min: 3, max: 6 }), "within target");
 assert.equal(momentumStatus(7, { min: 3, max: 6 }), "above target");
-assert.deepEqual(projectionRange(100, 10), { low: 104.5, high: 107.5 });
+assert.deepEqual(illustrativeScenarioRange(100, 10), { low: 104.5, high: 107.5 });
 
 assert.deepEqual(FOCUSED_WORK_CATEGORIES, ["LEVER", "ASSET_BUILD"]);
 
@@ -346,7 +346,7 @@ assert.equal(noLogWeeklyReport.slopeStatus, "insufficient_history");
 assert.equal(noLogWeeklyReport.stage, null);
 assert.equal(noLogWeeklyReport.targetRange, null);
 assert.equal(noLogWeeklyReport.momentum, null);
-assert.equal(noLogWeeklyReport.projection, null);
+assert.equal(noLogWeeklyReport.scenarioRange, null);
 assert.deepEqual(noLogWeeklyReport.chartData, [
   { week: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
 ]);

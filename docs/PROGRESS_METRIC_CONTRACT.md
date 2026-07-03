@@ -6,9 +6,9 @@
 
 ## Purpose
 
-This document defines which work-log categories contribute to ZCVIOS focused execution yield and total execution yield, and how report metrics distinguish recorded zero values from missing inputs.
+This document defines which work-log categories contribute to ZCVIOS focused execution yield and total execution yield, how report metrics distinguish recorded zero values from missing inputs, and how illustrative scenarios must avoid predictive claims.
 
-It resolves AUD-002, which recorded a contradiction between the implemented category calculation and the older v1.2.0 work queue.
+It resolves AUD-002, which recorded a contradiction between the implemented category calculation and the older v1.2.0 work queue. It also defines the non-predictive scenario language required to resolve AUD-022.
 
 ## Authoritative category meanings
 
@@ -71,9 +71,43 @@ When the current focused EHR is unavailable:
 - stage is `null`
 - target range is `null`
 - momentum is `null`
-- projection is `null`
+- scenario range is `null`
 
-When slope history is insufficient, slope and dependent momentum/projection values remain `null` rather than appearing as a calculated zero.
+When slope history is insufficient, slope and dependent momentum/scenario values remain `null` rather than appearing as a calculated zero.
+
+## Illustrative scenario contract
+
+The former projection wording is superseded.
+
+The weekly report may show an **illustrative scenario range** only when both the current focused EHR and a valid recent slope are available.
+
+The calculation:
+
+1. takes the recent EHR slope
+2. reduces it to 60% of its recorded magnitude
+3. applies 75% and 125% sensitivity bounds to that reduced slope
+4. sorts the two calculated values so `low` is never greater than `high`
+
+This is a sensitivity illustration, not a forecast. It must never be described as:
+
+- predicted income
+- expected earnings
+- guaranteed revenue
+- likely future performance
+- a financial forecast
+
+The response contract uses:
+
+- `scenarioRange`
+- `scenarioNotice`
+
+It does not expose a `projection` field.
+
+The mandatory notice is:
+
+> Illustrative only. This range is not a forecast, income prediction, or guarantee.
+
+The browser UI and weekly-review PDF must display the notice whenever the scenario section is shown.
 
 ## User-facing presentation
 
@@ -82,6 +116,7 @@ When slope history is insufficient, slope and dependent momentum/projection valu
 - Missing total hours displays **No hours logged**.
 - An unavailable slope displays **Insufficient history**.
 - A recorded zero remains visibly zero and is not relabelled as missing.
+- Scenario output is labelled **Illustrative scenario**, never **Projection**.
 
 ## Compatibility and data effect
 
@@ -93,14 +128,13 @@ This decision changes calculation and response-field semantics only:
 - no rewriting of existing records
 - no desktop implementation change
 
-The browser weekly-report response uses `focusedEhr`; the former `leverEhr` response field was removed during the alpha contract correction.
+The browser weekly-report response uses `focusedEhr`, `scenarioRange`, and `scenarioNotice`. The former `leverEhr` and `projection` fields are superseded during the alpha contract correction.
 
 ## Explicit exclusions
 
 This contract does not decide:
 
 - whether incomplete sessions should count differently
-- projection/scenario wording under AUD-022
 - date, time-zone, or currency contracts
 - the canonical six-versus-eight lever decision under AUD-010
 - desktop report implementation
@@ -119,3 +153,6 @@ The deterministic and authenticated browser fixtures must prove:
 8. Missing hours do not appear as zero EHR.
 9. First-week and sparse histories report insufficient slope history.
 10. Negative slopes remain valid available values.
+11. Positive and negative scenario ranges always return ordered bounds.
+12. Weekly report JSON exposes `scenarioRange` and `scenarioNotice`, not `projection`.
+13. The scenario notice explicitly states that the range is not a forecast or guarantee.
