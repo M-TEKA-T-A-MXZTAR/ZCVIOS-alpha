@@ -42,11 +42,13 @@ type StrategyArgs = {
 };
 
 export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart, note, signals }: StrategyArgs) => {
+  const historyStart = new Date(weekStart.getTime() - MILLISECONDS_PER_DAY * 28);
+
   const recentWeeks = await prisma.weeklyRevenue.findMany({
     where: {
       userId,
       weekStart: {
-        gte: new Date(weekStart.getTime() - MILLISECONDS_PER_DAY * 28),
+        gte: historyStart,
         lte: weekStart,
       },
     },
@@ -57,7 +59,7 @@ export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart
     where: {
       userId,
       date: {
-        gte: weekStart,
+        gte: historyStart,
         lte: endOfWeekMonday(weekStart),
       },
     },
@@ -92,8 +94,8 @@ export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart
       const itemTime = item.date.getTime();
       return itemTime >= weekStartTime && itemTime <= weekEndTime;
     });
-    const { leverHours } = weeklyHours(logs);
-    return calcEhr(week.revenueCents, leverHours);
+    const { focusedHours } = weeklyHours(logs);
+    return calcEhr(week.revenueCents, focusedHours);
   });
   const slope = rollingSlope(ehrSeries.slice(-4));
 

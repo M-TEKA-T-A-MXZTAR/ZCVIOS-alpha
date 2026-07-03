@@ -15,6 +15,7 @@ import {
 import {
   calcEhr,
   defaultLeverByHeuristic,
+  FOCUSED_WORK_CATEGORIES,
   momentumStatus,
   projectionRange,
   rollingSlope,
@@ -64,6 +65,8 @@ assert.equal(momentumStatus(4, { min: 3, max: 6 }), "within target");
 assert.equal(momentumStatus(7, { min: 3, max: 6 }), "above target");
 assert.deepEqual(projectionRange(100, 10), { low: 104.5, high: 107.5 });
 
+assert.deepEqual(FOCUSED_WORK_CATEGORIES, ["LEVER", "ASSET_BUILD"]);
+
 const logs: WorkLogRecord[] = [
   { category: "LEVER", minutes: 60 },
   { category: "ASSET_BUILD", minutes: 30 },
@@ -71,9 +74,19 @@ const logs: WorkLogRecord[] = [
   { category: "DRIFT", minutes: 60 },
 ];
 assert.deepEqual(weeklyHours(logs), {
-  leverHours: 1.5,
+  focusedHours: 1.5,
   totalHours: 3,
   driftRatio: 0.333,
+});
+assert.deepEqual(weeklyHours([{ category: "ASSET_BUILD", minutes: 60 }]), {
+  focusedHours: 1,
+  totalHours: 1,
+  driftRatio: 0,
+});
+assert.deepEqual(weeklyHours([{ category: "MAINTENANCE", minutes: 60 }]), {
+  focusedHours: 0,
+  totalHours: 1,
+  driftRatio: 0,
 });
 
 assert.equal(
@@ -263,7 +276,7 @@ const weeklyReport = calculateWeeklyReport({
   fullLoggingEnabled: true,
 });
 assert.equal(weeklyReport.revenue, 120);
-assert.equal(weeklyReport.leverEhr, 60);
+assert.equal(weeklyReport.focusedEhr, 60);
 assert.equal(weeklyReport.totalEhr, 40);
 assert.equal(weeklyReport.slope, 0);
 assert.equal(weeklyReport.stage, "Stability");
@@ -274,6 +287,17 @@ assert.deepEqual(weeklyReport.chartData, [
   { week: "W1", revenue: 60, ehr: 60 },
   { week: "W2", revenue: 120, ehr: 60 },
 ]);
+
+const assetBuildWeeklyReport = calculateWeeklyReport({
+  weekStart: firstWeek,
+  revenues: [weeklyRevenues[0]!],
+  logs: [{ date: new Date(2026, 5, 2), category: "ASSET_BUILD", minutes: 60 }],
+  strategy: null,
+  fullLoggingEnabled: false,
+});
+assert.equal(assetBuildWeeklyReport.focusedEhr, 60);
+assert.equal(assetBuildWeeklyReport.totalEhr, 60);
+assert.deepEqual(assetBuildWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 60 }]);
 
 const monthlyReport = calculateMonthlyReport({
   now: new Date(2026, 3, 1),
@@ -298,7 +322,7 @@ const noLogWeeklyReport = calculateWeeklyReport({
   strategy: null,
   fullLoggingEnabled: true,
 });
-assert.equal(noLogWeeklyReport.leverEhr, 0);
+assert.equal(noLogWeeklyReport.focusedEhr, 0);
 assert.equal(noLogWeeklyReport.totalEhr, 0);
 assert.deepEqual(noLogWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
 
@@ -325,7 +349,7 @@ const maintenanceOnlyWeeklyReport = calculateWeeklyReport({
   strategy: null,
   fullLoggingEnabled: true,
 });
-assert.equal(maintenanceOnlyWeeklyReport.leverEhr, 0);
+assert.equal(maintenanceOnlyWeeklyReport.focusedEhr, 0);
 assert.equal(maintenanceOnlyWeeklyReport.totalEhr, 60);
 assert.deepEqual(maintenanceOnlyWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
 
