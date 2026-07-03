@@ -37,16 +37,16 @@ The ledger is append-only in meaning:
 | Field | Value |
 |---|---|
 | Audited main | `bbf8c002dd9d63c5cbdd5c20786898409c012e8b` |
-| Latest merged milestone PR | #71 |
-| Current main merge commit | `d24f22bb29c0fc1441eb984102e122a73794e70b` |
-| Active reliability PR | #72 — draft |
+| Latest merged milestone PR | #75 |
+| Current main merge commit | `36b2533aa6ff92c6ec954bd72a241df5b007fc98` |
+| Active reliability work | Draft PR #76 / `pr76` — zero-baseline strategy slope |
 | Browser runtime | Operational alpha; reliability repair required |
 | Desktop runtime | M8.1 operator baseline implemented; parity incomplete |
 | Linux packaging | Debian/AppImage test-build capability |
 | Windows packaging | Planned |
 | macOS packaging | Planned |
 | Desktop AI | Planned; no provider runtime implemented |
-| Active critical path | P0.2 shared Node and React alignment |
+| Active critical path | P0.3 metric correctness — complete AUD-001 without deciding AUD-002 |
 | Supported public release | None |
 
 ## Historical milestone register
@@ -70,6 +70,8 @@ The ledger is append-only in meaning:
 | #69 | Repository hygiene and test isolation | Added portable Python discovery, generated-file enforcement, and disposable integration databases | Merged / P0.2A complete |
 | #70 | Offline-safe root typography | Removed Google font retrieval and added source verification | Merged / P0.2B implemented; network-disabled build proof pending |
 | #71 | CI policy and cost control | Consolidated root CI, pinned actions, bounded jobs, and cancelled stale runs | Merged / P0.2C complete |
+| #72 | Shared Node and React alignment | Pinned Node 22.18.0, aligned React, and added toolchain policy verification | Merged / P0.2D1 complete |
+| #75 | Zero-hour report correction | Removed fictitious report hours and added deterministic no-log fixtures | Merged / AUD-001 partially resolved |
 
 ## PR #67 evidence record
 
@@ -92,7 +94,7 @@ The ledger is append-only in meaning:
 | Weekly lever | Deterministic plus optional OpenAI | Not implemented | Metric/domain repair required |
 | Daily mission | Template/AI/reset | Not implemented | Desktop M8.6 |
 | Pause mode | Implemented with validation gap | Not implemented | Reliability repair required |
-| Weekly/monthly reports | Implemented with confirmed metric defect | Not implemented | Blocked by P0.3 |
+| Weekly/monthly reports | Zero-hour calculation corrected; category contract unresolved | Not implemented | P0.3 active |
 | Export | JSON but incomplete/unversioned | Not implemented | Blocked by P0.6 |
 | Backup/import | Incomplete | Not implemented | Required before browser retirement |
 | Local Ollama | Not implemented | Not implemented | Phase 4 |
@@ -108,7 +110,7 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 
 | ID | Severity | Summary | Status | Target |
 |---|---|---|---|---|
-| AUD-001 | P1 | Reports fabricate one hour when none is logged | Proposed | P0.3 |
+| AUD-001 | P1 | Reports fabricate one hour when none is logged | Partially resolved by PR #75; strategy history and zero-baseline slope active on `pr76` | P0.3 |
 | AUD-002 | P1 | Focused-work category definition conflicts | Decision required | P0.3/P0.7 |
 | AUD-003 | P1 | Revenue save and strategy calculation are not atomic | Proposed | P0.5 |
 | AUD-004 | P1 | Date-only/time-zone/DST contract is unsafe | Proposed | P0.4 |
@@ -125,7 +127,7 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 | AUD-015 | P1 | Ignore rules malformed; bytecode tracked | Resolved by PR #69 | P0.2 |
 | AUD-016 | P1 | Regression test mutates shared `dev.db` | Resolved by PR #69 | P0.2 |
 | AUD-017 | P2 | Root CI policy is costly and inconsistent | Resolved by PR #71 | P0.2 |
-| AUD-018 | P2 | Toolchain and Prisma versions drift | Active in PR #72; Prisma/desktop lockfile follow-up remains | P0.2/P0.7 |
+| AUD-018 | P2 | Toolchain and Prisma versions drift | Node/React alignment merged in PR #72; Prisma/desktop lockfile follow-up remains | P0.2/P0.7 |
 | AUD-019 | P2 | Remote fonts weaken reproducible/offline builds | Implemented by PR #70; offline build proof pending | P0.2 |
 | AUD-020 | P1 | Currency and locale are not authoritative data | Decision required | P0.4 |
 | AUD-021 | P2 | Work logs are not full CRUD | Proposed | P0.7/P1.3 |
@@ -153,8 +155,8 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 | Order | Work item | Status | Exit condition |
 |---:|---|---|---|
 | 1 | P0.1 planning controls | Merged / complete | Audit, plan, ledger linked and merged |
-| 2 | P0.2 repository hygiene and reproducible verification | Active — PR #72 fourth bounded slice | Shared Node/React alignment, followed by Prisma/desktop lockfile alignment and remaining offline-build evidence |
-| 3 | P0.3 metric correctness | Blocked by P0.2 | Zero/missing/focused metric fixtures pass |
+| 2 | P0.2 repository hygiene and reproducible verification | Partially complete — AUD-018 lockfile and AUD-019 network-disabled proof remain | Residual evidence completed in separate bounded work |
+| 3 | P0.3 metric correctness | Active — AUD-001 residual strategy/slope slice on `pr76` | Zero/missing/focused metric fixtures pass |
 | 4 | P0.4 date/currency contracts | Blocked by P0.3 decisions | Date/time-zone/currency fixtures pass |
 | 5 | P0.5 route atomicity/errors | Blocked | Partial-failure and typed-error tests pass |
 | 6 | P0.6 export/privacy portability | Blocked | Complete versioned export/deletion proof |
@@ -332,3 +334,47 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 - **Status after:** P0.2D1 Active / draft review
 - **Unresolved risk:** Prisma CLI/client/adapter versions remain misaligned; no reviewed desktop lockfile exists; a network-disabled production build remains unverified
 - **Next allowed action:** Inspect PR #72 checks and review findings; repair only Node/React policy, documentation, or verifier defects before review readiness
+
+### LED-2026-07-03-016 — Shared Node and React alignment merged
+
+- **Milestone / audit IDs:** P0.2D1; AUD-018
+- **Status before:** PR #72 was active with shared Node/React policy and verification
+- **Change:** PR #72 merged with Node 22.18.0 and React 19.2.3 aligned across the affected root and desktop boundaries
+- **PR / commit:** #72 / `cef434b378d283c7cc44703ff6f5a378e960ee01`; final head `c2dd8fa998d127063cea1f935b94a1c154636e8f`
+- **Verification performed:** Dependency review, `zcvios-ci`, `zcvios-desktop-shell-ci`, and `zcvios-linux-package-ci` completed successfully on the final head
+- **Status after:** P0.2D1 Merged / complete
+- **Unresolved risk:** Prisma CLI/client/adapter alignment, a reviewed desktop lockfile, and network-disabled build proof remain open
+- **Next allowed action:** Address those residuals separately without blocking confirmed metric repairs
+
+### LED-2026-07-03-017 — Temporary lockfile workflow exactly reverted
+
+- **Milestone / audit IDs:** Administrative history; AUD-018 unchanged
+- **Status before:** PR #73 merged a temporary one-time lockfile-generation workflow without the intended final alignment changes
+- **Change:** PR #74 removed exactly the workflow introduced by PR #73
+- **PR / commit:** #73 merge `6bf0e91b87bfcf6829653865b46196690f6d1633`; #74 merge `2b0e66016abd606827e383541e17893711fef58b`
+- **Verification performed:** PR #74 changed only `.github/workflows/lockfile-generation.yml`; `main` had no net file difference from the post-PR #72 baseline
+- **Status after:** Repository content restored; AUD-018 residuals remain open
+- **Unresolved risk:** No Prisma/desktop lockfile alignment was delivered by PR #73 or #74
+- **Next allowed action:** Do not repeat the temporary-workflow approach; retain the residual as separate bounded work
+
+### LED-2026-07-03-018 — Zero-hour report correction merged
+
+- **Milestone / audit IDs:** P0.3; AUD-001
+- **Status before:** Reports divided revenue by a fictitious hour when relevant logged time was zero
+- **Change:** PR #75 passed actual zero hours into `calcEhr` and consolidated no-log and maintenance-only fixtures into the deterministic core verifier
+- **PR / commit:** #75 / `36b2533aa6ff92c6ec954bd72a241df5b007fc98`; final head `d1d1ffb0addf7eb237d781efde094a8d02789562`
+- **Verification performed:** Dependency review and final-head `zcvios-ci` passed, including core checks, Prisma generation, lint, production build, and isolated integration tests
+- **Status after:** Report outputs no longer fabricate one hour; AUD-001 remains partially open because the legacy strategy history still used the same fallback and zero-baseline slope was not neutral
+- **Unresolved risk:** AUD-002 category-definition conflict remains untouched
+- **Next allowed action:** Complete the linked strategy/slope correction without changing focused-work categories
+
+### LED-2026-07-03-019 — Residual zero-baseline metric slice prepared
+
+- **Milestone / audit IDs:** P0.3; AUD-001
+- **Status before:** `src/lib/engine.ts` still replaced zero lever hours with one; `rollingSlope([0, 0])` produced `-100` by replacing a zero baseline with one
+- **Change:** Prepared `pr76` to preserve actual zero hours in strategy history, keep zero-baseline slopes neutral, extend deterministic fixtures, and add an authenticated two-week no-log revenue test
+- **PR / branch:** #76 / `pr76` — draft
+- **Verification requested:** Dependency review and one final root `zcvios-ci` run covering core, lint, build, Prisma, and isolated integration tests
+- **Status after:** P0.3 Active — final AUD-001 calculation slice prepared but unverified
+- **Unresolved risk:** AUD-002 focused-work category definition and AUD-022 projection language remain separate decisions
+- **Next allowed action:** Inspect final-head checks and review findings; repair only concrete defects before merge consideration

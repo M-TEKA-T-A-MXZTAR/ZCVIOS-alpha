@@ -93,7 +93,7 @@ export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart
       return itemTime >= weekStartTime && itemTime <= weekEndTime;
     });
     const { leverHours } = weeklyHours(logs);
-    return calcEhr(week.revenueCents, leverHours || 1);
+    return calcEhr(week.revenueCents, leverHours);
   });
   const slope = rollingSlope(ehrSeries.slice(-4));
 

@@ -9,10 +9,11 @@ export const calcEhr = (revenueCents: number, hours: number) => {
 
 export const rollingSlope = (values: number[]) => {
   if (values.length < 2) return 0;
-  const oldest = values[0] || 1;
+  const oldest = values[0];
+  if (oldest === 0) return 0;
   const latest = values[values.length - 1];
   const periods = values.length - 1;
-  return Number((((latest - oldest) / Math.abs(oldest || 1)) / periods * 100).toFixed(2));
+  return Number((((latest - oldest) / Math.abs(oldest)) / periods * 100).toFixed(2));
 };
 
 export const stageFromEhr = (ehr: number): ProgressStage => {
