@@ -8,12 +8,14 @@ const verifyProfileResolution = async () => {
     id: "browser-user",
     displayName: "Browser Operator",
     email: "browser@example.test",
+    timeZone: "Europe/London",
     source: "browser-session" as const,
   };
   const localProfile = {
     id: "local-owner",
     displayName: "Local Operator",
     email: null,
+    timeZone: "Europe/London",
     source: "local-profile" as const,
   };
 

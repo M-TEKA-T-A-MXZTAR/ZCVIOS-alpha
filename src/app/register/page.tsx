@@ -19,10 +19,12 @@ export default function RegisterPage() {
     event.preventDefault();
     setLoading(true);
 
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
     const response = await fetch("/rpc/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, timeZone }),
     });
 
     if (!response.ok) {

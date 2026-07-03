@@ -11,30 +11,29 @@ import {
   startOfWeekMonday as startOfWeekMondayDateOnly,
 } from "@/core/date-only";
 
-export const DEFAULT_OPERATOR_TIME_ZONE = "Pacific/Auckland";
-const validatedOperatorTimeZones = new Set<string>();
+const validatedTimeZones = new Set<string>();
 
-export const getOperatorTimeZone = () => {
-  const configured = process.env.ZCVIOS_OPERATOR_TIME_ZONE?.trim();
-  const timeZone = configured || DEFAULT_OPERATOR_TIME_ZONE;
+export const validateIanaTimeZone = (value: string) => {
+  const timeZone = value.trim();
+  if (!timeZone) {
+    throw new RangeError("Time zone is required");
+  }
 
-  if (!validatedOperatorTimeZones.has(timeZone)) {
-    // Intl validates IANA time-zone identifiers and throws for an invalid value.
+  if (!validatedTimeZones.has(timeZone)) {
+    // Intl validates IANA time-zone identifiers and throws for invalid values.
     dateOnlyInTimeZone(new Date(0), timeZone);
-    validatedOperatorTimeZones.add(timeZone);
+    validatedTimeZones.add(timeZone);
   }
 
   return timeZone;
 };
 
-export const todayDate = (
-  now = new Date(),
-  timeZone = getOperatorTimeZone(),
-): Date => parseDateOnly(dateOnlyInTimeZone(now, timeZone));
+export const todayDate = (now: Date, timeZone: string): Date =>
+  parseDateOnly(dateOnlyInTimeZone(now, validateIanaTimeZone(timeZone)));
 
-export const startOfDay = (date = new Date()) => canonicalDateOnly(date);
+export const startOfDay = (date: Date) => canonicalDateOnly(date);
 
-export const startOfWeekMonday = (date = todayDate()) =>
+export const startOfWeekMonday = (date: Date) =>
   startOfWeekMondayDateOnly(date);
 
 export const formatISODate = formatDateOnly;

@@ -163,11 +163,12 @@ export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart
 type MissionArgs = {
   userId: string;
   apiKey: string | null;
+  timeZone: string;
   forceRegenerate?: boolean;
 };
 
-export const getOrCreateDailyMission = async ({ userId, apiKey, forceRegenerate = false }: MissionArgs) => {
-  const today = todayDate();
+export const getOrCreateDailyMission = async ({ userId, apiKey, timeZone, forceRegenerate = false }: MissionArgs) => {
+  const today = todayDate(new Date(), timeZone);
 
   return missionService.getOrCreateDailyMission({
     userId,
@@ -178,16 +179,16 @@ export const getOrCreateDailyMission = async ({ userId, apiKey, forceRegenerate 
   });
 };
 
-export const buildWeeklyReport = async (userId: string) => {
-  const today = todayDate();
+export const buildWeeklyReport = async (userId: string, timeZone: string) => {
+  const today = todayDate(new Date(), timeZone);
   return reportService.buildWeeklyReport({
     userId,
     weekStart: startOfWeekMonday(today),
   });
 };
 
-export const buildWeeklyReviewPacket = async (userId: string) => {
-  const today = todayDate();
+export const buildWeeklyReviewPacket = async (userId: string, timeZone: string) => {
+  const today = todayDate(new Date(), timeZone);
   const weekStart = startOfWeekMonday(today);
   const report = await reportService.buildWeeklyReport({ userId, weekStart });
 
@@ -232,10 +233,10 @@ export const buildWeeklyReviewPacket = async (userId: string) => {
   };
 };
 
-export const buildMonthlyReport = async (userId: string) =>
+export const buildMonthlyReport = async (userId: string, timeZone: string) =>
   reportService.buildMonthlyReport({
     userId,
-    now: todayDate(),
+    now: todayDate(new Date(), timeZone),
   });
 
 export const prismaJson = (value: Prisma.JsonValue) => JSON.stringify(value, null, 2);

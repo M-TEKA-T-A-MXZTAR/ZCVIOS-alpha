@@ -1,0 +1,7 @@
+model ProfileCalendar {
+  ownerId   String   @id
+  ianaZone  String   @default("UTC")
+  updatedAt DateTime @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
