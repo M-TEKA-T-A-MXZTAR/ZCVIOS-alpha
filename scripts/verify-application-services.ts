@@ -168,7 +168,7 @@ const run = async () => {
     weekStart: secondWeek,
   });
   assert.equal(weeklyReport.revenue, 120);
-  assert.equal(weeklyReport.leverEhr, 60);
+  assert.equal(weeklyReport.focusedEhr, 60);
   assert.equal(weeklyReport.fullLoggingEnabled, true);
   assert.ok(reportState.weeklyQuery);
   assert.equal(reportState.weeklyQuery.historyStart.getTime(), new Date(2026, 4, 18).getTime());
