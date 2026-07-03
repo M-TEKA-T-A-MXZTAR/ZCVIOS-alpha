@@ -13,9 +13,12 @@ import {
   weeklyHours,
 } from "@/lib/metrics";
 import { prisma } from "@/lib/prisma";
-import { endOfWeekMonday, startOfDay, startOfWeekMonday } from "@/lib/time";
-
-const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
+import {
+  addCalendarDays,
+  endOfWeekMonday,
+  startOfWeekMonday,
+  todayDate,
+} from "@/lib/time";
 
 const missionService = createMissionService({
   repository: prismaMissionRepository,
@@ -42,7 +45,7 @@ type StrategyArgs = {
 };
 
 export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart, note, signals }: StrategyArgs) => {
-  const historyStart = new Date(weekStart.getTime() - MILLISECONDS_PER_DAY * 28);
+  const historyStart = addCalendarDays(weekStart, -28);
 
   const recentWeeks = await prisma.weeklyRevenue.findMany({
     where: {
@@ -164,7 +167,7 @@ type MissionArgs = {
 };
 
 export const getOrCreateDailyMission = async ({ userId, apiKey, forceRegenerate = false }: MissionArgs) => {
-  const today = startOfDay();
+  const today = todayDate();
 
   return missionService.getOrCreateDailyMission({
     userId,
@@ -175,15 +178,18 @@ export const getOrCreateDailyMission = async ({ userId, apiKey, forceRegenerate 
   });
 };
 
-export const buildWeeklyReport = async (userId: string) =>
-  reportService.buildWeeklyReport({
+export const buildWeeklyReport = async (userId: string) => {
+  const today = todayDate();
+  return reportService.buildWeeklyReport({
     userId,
-    weekStart: startOfWeekMonday(),
+    weekStart: startOfWeekMonday(today),
   });
+};
 
 export const buildWeeklyReviewPacket = async (userId: string) => {
-  const report = await buildWeeklyReport(userId);
-  const weekStart = startOfWeekMonday();
+  const today = todayDate();
+  const weekStart = startOfWeekMonday(today);
+  const report = await reportService.buildWeeklyReport({ userId, weekStart });
 
   const missionSnapshot = await prisma.dailyMission.findFirst({
     where: {
@@ -229,7 +235,7 @@ export const buildWeeklyReviewPacket = async (userId: string) => {
 export const buildMonthlyReport = async (userId: string) =>
   reportService.buildMonthlyReport({
     userId,
-    now: startOfDay(),
+    now: todayDate(),
   });
 
 export const prismaJson = (value: Prisma.JsonValue) => JSON.stringify(value, null, 2);
