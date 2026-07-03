@@ -276,16 +276,20 @@ const weeklyReport = calculateWeeklyReport({
   fullLoggingEnabled: true,
 });
 assert.equal(weeklyReport.revenue, 120);
+assert.equal(weeklyReport.revenueStatus, "available");
 assert.equal(weeklyReport.focusedEhr, 60);
+assert.equal(weeklyReport.focusedEhrStatus, "available");
 assert.equal(weeklyReport.totalEhr, 40);
+assert.equal(weeklyReport.totalEhrStatus, "available");
 assert.equal(weeklyReport.slope, 0);
+assert.equal(weeklyReport.slopeStatus, "available");
 assert.equal(weeklyReport.stage, "Stability");
 assert.equal(weeklyReport.momentum, "below required slope");
 assert.equal(weeklyReport.lever, "Conversion");
 assert.equal(weeklyReport.weeklySignals.trafficSessions, 90);
 assert.deepEqual(weeklyReport.chartData, [
-  { week: "W1", revenue: 60, ehr: 60 },
-  { week: "W2", revenue: 120, ehr: 60 },
+  { week: "W1", revenue: 60, ehr: 60, ehrStatus: "available" },
+  { week: "W2", revenue: 120, ehr: 60, ehrStatus: "available" },
 ]);
 
 const assetBuildWeeklyReport = calculateWeeklyReport({
@@ -296,8 +300,13 @@ const assetBuildWeeklyReport = calculateWeeklyReport({
   fullLoggingEnabled: false,
 });
 assert.equal(assetBuildWeeklyReport.focusedEhr, 60);
+assert.equal(assetBuildWeeklyReport.focusedEhrStatus, "available");
 assert.equal(assetBuildWeeklyReport.totalEhr, 60);
-assert.deepEqual(assetBuildWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 60 }]);
+assert.equal(assetBuildWeeklyReport.slope, null);
+assert.equal(assetBuildWeeklyReport.slopeStatus, "insufficient_history");
+assert.deepEqual(assetBuildWeeklyReport.chartData, [
+  { week: "W1", revenue: 60, ehr: 60, ehrStatus: "available" },
+]);
 
 const monthlyReport = calculateMonthlyReport({
   now: new Date(2026, 3, 1),
@@ -307,12 +316,16 @@ const monthlyReport = calculateMonthlyReport({
 });
 assert.equal(monthlyReport.monthsActive, 2);
 assert.equal(monthlyReport.totalRevenue, 180);
+assert.equal(monthlyReport.totalRevenueStatus, "available");
 assert.equal(monthlyReport.totalHours, 4);
+assert.equal(monthlyReport.totalHoursStatus, "available");
 assert.equal(monthlyReport.averageEhr, 45);
+assert.equal(monthlyReport.averageEhrStatus, "available");
 assert.equal(monthlyReport.slope, 0);
+assert.equal(monthlyReport.slopeStatus, "available");
 assert.deepEqual(monthlyReport.trend, [
-  { period: "W1", revenue: 60, ehr: 60 },
-  { period: "W2", revenue: 120, ehr: 60 },
+  { period: "W1", revenue: 60, ehr: 60, ehrStatus: "available" },
+  { period: "W2", revenue: 120, ehr: 60, ehrStatus: "available" },
 ]);
 
 const noLogWeeklyReport = calculateWeeklyReport({
@@ -322,9 +335,21 @@ const noLogWeeklyReport = calculateWeeklyReport({
   strategy: null,
   fullLoggingEnabled: true,
 });
-assert.equal(noLogWeeklyReport.focusedEhr, 0);
-assert.equal(noLogWeeklyReport.totalEhr, 0);
-assert.deepEqual(noLogWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
+assert.equal(noLogWeeklyReport.revenue, 60);
+assert.equal(noLogWeeklyReport.revenueStatus, "available");
+assert.equal(noLogWeeklyReport.focusedEhr, null);
+assert.equal(noLogWeeklyReport.focusedEhrStatus, "missing_hours");
+assert.equal(noLogWeeklyReport.totalEhr, null);
+assert.equal(noLogWeeklyReport.totalEhrStatus, "missing_hours");
+assert.equal(noLogWeeklyReport.slope, null);
+assert.equal(noLogWeeklyReport.slopeStatus, "insufficient_history");
+assert.equal(noLogWeeklyReport.stage, null);
+assert.equal(noLogWeeklyReport.targetRange, null);
+assert.equal(noLogWeeklyReport.momentum, null);
+assert.equal(noLogWeeklyReport.projection, null);
+assert.deepEqual(noLogWeeklyReport.chartData, [
+  { week: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
+]);
 
 const twoWeekNoLogWeeklyReport = calculateWeeklyReport({
   weekStart: secondWeek,
@@ -333,10 +358,11 @@ const twoWeekNoLogWeeklyReport = calculateWeeklyReport({
   strategy: null,
   fullLoggingEnabled: true,
 });
-assert.equal(twoWeekNoLogWeeklyReport.slope, 0);
+assert.equal(twoWeekNoLogWeeklyReport.slope, null);
+assert.equal(twoWeekNoLogWeeklyReport.slopeStatus, "insufficient_history");
 assert.deepEqual(twoWeekNoLogWeeklyReport.chartData, [
-  { week: "W1", revenue: 60, ehr: 0 },
-  { week: "W2", revenue: 120, ehr: 0 },
+  { week: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
+  { week: "W2", revenue: 120, ehr: null, ehrStatus: "missing_hours" },
 ]);
 
 const maintenanceOnlyLogs: DatedWorkLogRecord[] = [
@@ -349,9 +375,77 @@ const maintenanceOnlyWeeklyReport = calculateWeeklyReport({
   strategy: null,
   fullLoggingEnabled: true,
 });
-assert.equal(maintenanceOnlyWeeklyReport.focusedEhr, 0);
+assert.equal(maintenanceOnlyWeeklyReport.focusedEhr, null);
+assert.equal(maintenanceOnlyWeeklyReport.focusedEhrStatus, "missing_hours");
 assert.equal(maintenanceOnlyWeeklyReport.totalEhr, 60);
-assert.deepEqual(maintenanceOnlyWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
+assert.equal(maintenanceOnlyWeeklyReport.totalEhrStatus, "available");
+assert.deepEqual(maintenanceOnlyWeeklyReport.chartData, [
+  { week: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
+]);
+
+const missingRevenueWeeklyReport = calculateWeeklyReport({
+  weekStart: firstWeek,
+  revenues: [],
+  logs: [{ date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 }],
+  strategy: null,
+  fullLoggingEnabled: false,
+});
+assert.equal(missingRevenueWeeklyReport.revenue, null);
+assert.equal(missingRevenueWeeklyReport.revenueStatus, "missing");
+assert.equal(missingRevenueWeeklyReport.focusedEhr, null);
+assert.equal(missingRevenueWeeklyReport.focusedEhrStatus, "missing_revenue");
+assert.equal(missingRevenueWeeklyReport.totalEhr, null);
+assert.equal(missingRevenueWeeklyReport.totalEhrStatus, "missing_revenue");
+assert.equal(missingRevenueWeeklyReport.stage, null);
+assert.equal(missingRevenueWeeklyReport.slopeStatus, "insufficient_history");
+
+const zeroRevenueWeeklyReport = calculateWeeklyReport({
+  weekStart: firstWeek,
+  revenues: [{ ...weeklyRevenues[0]!, revenueCents: 0 }],
+  logs: [{ date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 }],
+  strategy: null,
+  fullLoggingEnabled: false,
+});
+assert.equal(zeroRevenueWeeklyReport.revenue, 0);
+assert.equal(zeroRevenueWeeklyReport.revenueStatus, "available");
+assert.equal(zeroRevenueWeeklyReport.focusedEhr, 0);
+assert.equal(zeroRevenueWeeklyReport.focusedEhrStatus, "available");
+assert.equal(zeroRevenueWeeklyReport.totalEhr, 0);
+assert.equal(zeroRevenueWeeklyReport.totalEhrStatus, "available");
+assert.equal(zeroRevenueWeeklyReport.stage, "Survival");
+assert.deepEqual(zeroRevenueWeeklyReport.chartData, [
+  { week: "W1", revenue: 0, ehr: 0, ehrStatus: "available" },
+]);
+
+const sparseWeeklyReport = calculateWeeklyReport({
+  weekStart: secondWeek,
+  revenues: weeklyRevenues,
+  logs: [{ date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 }],
+  strategy: null,
+  fullLoggingEnabled: false,
+});
+assert.equal(sparseWeeklyReport.slope, null);
+assert.equal(sparseWeeklyReport.slopeStatus, "insufficient_history");
+assert.deepEqual(sparseWeeklyReport.chartData, [
+  { week: "W1", revenue: 60, ehr: 60, ehrStatus: "available" },
+  { week: "W2", revenue: 120, ehr: null, ehrStatus: "missing_hours" },
+]);
+
+const negativeSlopeWeeklyReport = calculateWeeklyReport({
+  weekStart: secondWeek,
+  revenues: [
+    { ...weeklyRevenues[0]!, revenueCents: 12000 },
+    { ...weeklyRevenues[1]!, revenueCents: 6000 },
+  ],
+  logs: [
+    { date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 },
+    { date: new Date(2026, 5, 9), category: "LEVER", minutes: 60 },
+  ],
+  strategy: null,
+  fullLoggingEnabled: false,
+});
+assert.equal(negativeSlopeWeeklyReport.slope, -50);
+assert.equal(negativeSlopeWeeklyReport.slopeStatus, "available");
 
 const noLogMonthlyReport = calculateMonthlyReport({
   now: new Date(2026, 6, 1),
@@ -359,9 +453,17 @@ const noLogMonthlyReport = calculateMonthlyReport({
   weeks: [weeklyRevenues[0]!],
   logs: [],
 });
-assert.equal(noLogMonthlyReport.totalHours, 0);
-assert.equal(noLogMonthlyReport.averageEhr, 0);
-assert.deepEqual(noLogMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
+assert.equal(noLogMonthlyReport.totalRevenue, 60);
+assert.equal(noLogMonthlyReport.totalRevenueStatus, "available");
+assert.equal(noLogMonthlyReport.totalHours, null);
+assert.equal(noLogMonthlyReport.totalHoursStatus, "missing");
+assert.equal(noLogMonthlyReport.averageEhr, null);
+assert.equal(noLogMonthlyReport.averageEhrStatus, "missing_hours");
+assert.equal(noLogMonthlyReport.slope, null);
+assert.equal(noLogMonthlyReport.slopeStatus, "insufficient_history");
+assert.deepEqual(noLogMonthlyReport.trend, [
+  { period: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
+]);
 
 const twoWeekNoLogMonthlyReport = calculateMonthlyReport({
   now: new Date(2026, 6, 1),
@@ -369,10 +471,11 @@ const twoWeekNoLogMonthlyReport = calculateMonthlyReport({
   weeks: weeklyRevenues,
   logs: [],
 });
-assert.equal(twoWeekNoLogMonthlyReport.slope, 0);
+assert.equal(twoWeekNoLogMonthlyReport.slope, null);
+assert.equal(twoWeekNoLogMonthlyReport.slopeStatus, "insufficient_history");
 assert.deepEqual(twoWeekNoLogMonthlyReport.trend, [
-  { period: "W1", revenue: 60, ehr: 0 },
-  { period: "W2", revenue: 120, ehr: 0 },
+  { period: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
+  { period: "W2", revenue: 120, ehr: null, ehrStatus: "missing_hours" },
 ]);
 
 const maintenanceOnlyMonthlyReport = calculateMonthlyReport({
@@ -382,7 +485,25 @@ const maintenanceOnlyMonthlyReport = calculateMonthlyReport({
   logs: maintenanceOnlyLogs,
 });
 assert.equal(maintenanceOnlyMonthlyReport.totalHours, 1);
+assert.equal(maintenanceOnlyMonthlyReport.totalHoursStatus, "available");
 assert.equal(maintenanceOnlyMonthlyReport.averageEhr, 60);
-assert.deepEqual(maintenanceOnlyMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
+assert.equal(maintenanceOnlyMonthlyReport.averageEhrStatus, "available");
+assert.deepEqual(maintenanceOnlyMonthlyReport.trend, [
+  { period: "W1", revenue: 60, ehr: null, ehrStatus: "missing_hours" },
+]);
+
+const missingRevenueMonthlyReport = calculateMonthlyReport({
+  now: new Date(2026, 6, 1),
+  createdAt: new Date(2026, 5, 1),
+  weeks: [],
+  logs: [{ date: new Date(2026, 5, 2), category: "LEVER", minutes: 60 }],
+});
+assert.equal(missingRevenueMonthlyReport.totalRevenue, null);
+assert.equal(missingRevenueMonthlyReport.totalRevenueStatus, "missing");
+assert.equal(missingRevenueMonthlyReport.totalHours, 1);
+assert.equal(missingRevenueMonthlyReport.averageEhr, null);
+assert.equal(missingRevenueMonthlyReport.averageEhrStatus, "missing_revenue");
+assert.equal(missingRevenueMonthlyReport.slopeStatus, "insufficient_history");
+assert.deepEqual(missingRevenueMonthlyReport.trend, []);
 
 console.log("PASS: deterministic core workflows verified.");
