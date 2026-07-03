@@ -16,7 +16,7 @@ type Report = {
     churnedCustomers: number | null;
     grossMarginPct: number | null;
   };
-  leverEhr: number;
+  focusedEhr: number;
   totalEhr: number;
   fullLoggingEnabled: boolean;
   slope: number;
@@ -130,7 +130,7 @@ export default function WeeklyReportPage() {
         body: [
           ["Revenue", `$${payload.report.revenue.toFixed(2)}`],
           ["Weekly Lever", payload.report.lever],
-          ["Focused session yield", `${payload.report.leverEhr} units/hr`],
+          ["Focused session yield", `${payload.report.focusedEhr} units/hr`],
           ["Overall session yield", `${payload.report.totalEhr} units/hr`],
           ["4-week slope", `${payload.report.slope}%`],
           ["Target range", `${payload.report.targetRange.min}% to ${payload.report.targetRange.max}%`],
@@ -226,10 +226,10 @@ export default function WeeklyReportPage() {
                 ${report.revenue.toFixed(2)}
               </p>
             </Card>
-            <Card testId="weekly-report-lever-ehr-card">
+            <Card testId="weekly-report-focused-ehr-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Focused Session Yield</p>
-              <p className="font-heading mt-2 text-3xl font-black" data-testid="weekly-report-lever-ehr-value">
-                {report.leverEhr} units/hr
+              <p className="font-heading mt-2 text-3xl font-black" data-testid="weekly-report-focused-ehr-value">
+                {report.focusedEhr} units/hr
               </p>
             </Card>
             <Card testId="weekly-report-slope-card">
