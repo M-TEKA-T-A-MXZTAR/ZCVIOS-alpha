@@ -6,9 +6,15 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import type {
+  EhrAvailability,
+  SlopeAvailability,
+  ValueAvailability,
+} from "@/core/reports";
 
 type Report = {
-  revenue: number;
+  revenue: number | null;
+  revenueStatus: ValueAvailability;
   weeklySignals: {
     trafficSessions: number | null;
     leadsGenerated: number | null;
@@ -16,21 +22,29 @@ type Report = {
     churnedCustomers: number | null;
     grossMarginPct: number | null;
   };
-  focusedEhr: number;
-  totalEhr: number;
+  focusedEhr: number | null;
+  focusedEhrStatus: EhrAvailability;
+  totalEhr: number | null;
+  totalEhrStatus: EhrAvailability;
   fullLoggingEnabled: boolean;
-  slope: number;
-  targetRange: { min: number; max: number; guidance: string };
-  momentum: string;
-  stage: string;
-  projection: { low: number; high: number };
+  slope: number | null;
+  slopeStatus: SlopeAvailability;
+  targetRange: { min: number; max: number; guidance: string } | null;
+  momentum: string | null;
+  stage: string | null;
+  projection: { low: number; high: number } | null;
   lever: string;
   bottleneckNote: string;
   growthStatus: string;
   executionStatus: string;
   driftStatus: string;
   allocationAdjustment: string;
-  chartData: Array<{ week: string; revenue: number; ehr: number }>;
+  chartData: Array<{
+    week: string;
+    revenue: number;
+    ehr: number | null;
+    ehrStatus: EhrAvailability;
+  }>;
 };
 
 type WeeklyReviewPacket = {
@@ -63,6 +77,35 @@ const levers = [
   "Automation",
   "Authority",
 ] as const;
+
+const formatRevenue = (report: Report) =>
+  report.revenueStatus === "available" && report.revenue !== null
+    ? `$${report.revenue.toFixed(2)}`
+    : "No revenue recorded";
+
+const formatYield = (
+  value: number | null,
+  status: EhrAvailability,
+  missingHoursLabel: string,
+) => {
+  if (status === "available" && value !== null) return `${value} units/hr`;
+  if (status === "missing_revenue") return "No revenue recorded";
+  return missingHoursLabel;
+};
+
+const formatSlope = (report: Report) =>
+  report.slopeStatus === "available" && report.slope !== null
+    ? `${report.slope}%`
+    : "Insufficient history";
+
+const formatProjection = (report: Report) => {
+  if (report.projection) {
+    return `${report.projection.low} - ${report.projection.high} projected units/hr`;
+  }
+  if (report.focusedEhrStatus === "missing_revenue") return "No revenue recorded";
+  if (report.focusedEhrStatus === "missing_hours") return "No focused hours logged";
+  return "Insufficient history";
+};
 
 export default function WeeklyReportPage() {
   const [report, setReport] = useState<Report | null>(null);
@@ -128,15 +171,34 @@ export default function WeeklyReportPage() {
         startY: 86,
         head: [["Metric", "Value"]],
         body: [
-          ["Revenue", `$${payload.report.revenue.toFixed(2)}`],
+          ["Revenue", formatRevenue(payload.report)],
           ["Weekly Lever", payload.report.lever],
-          ["Focused session yield", `${payload.report.focusedEhr} units/hr`],
-          ["Overall session yield", `${payload.report.totalEhr} units/hr`],
-          ["4-week slope", `${payload.report.slope}%`],
-          ["Target range", `${payload.report.targetRange.min}% to ${payload.report.targetRange.max}%`],
-          ["Momentum", payload.report.momentum],
-          ["Stage", payload.report.stage],
-          ["Projection (conditional)", `$${payload.report.projection.low} - $${payload.report.projection.high} progress metric`],
+          [
+            "Focused session yield",
+            formatYield(
+              payload.report.focusedEhr,
+              payload.report.focusedEhrStatus,
+              "No focused hours logged",
+            ),
+          ],
+          [
+            "Overall session yield",
+            formatYield(
+              payload.report.totalEhr,
+              payload.report.totalEhrStatus,
+              "No hours logged",
+            ),
+          ],
+          ["4-week slope", formatSlope(payload.report)],
+          [
+            "Target range",
+            payload.report.targetRange
+              ? `${payload.report.targetRange.min}% to ${payload.report.targetRange.max}%`
+              : "Unavailable",
+          ],
+          ["Momentum", payload.report.momentum ?? "Insufficient history"],
+          ["Stage", payload.report.stage ?? "Unavailable"],
+          ["Projection (conditional)", formatProjection(payload.report)],
           ["Traffic sessions", `${payload.report.weeklySignals.trafficSessions ?? "-"}`],
           ["Leads generated", `${payload.report.weeklySignals.leadsGenerated ?? "-"}`],
           ["Closed sales", `${payload.report.weeklySignals.closedSales ?? "-"}`],
@@ -223,19 +285,19 @@ export default function WeeklyReportPage() {
             <Card testId="weekly-report-revenue-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Revenue</p>
               <p className="font-heading mt-2 text-3xl font-black" data-testid="weekly-report-revenue-value">
-                ${report.revenue.toFixed(2)}
+                {formatRevenue(report)}
               </p>
             </Card>
             <Card testId="weekly-report-focused-ehr-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Focused Session Yield</p>
               <p className="font-heading mt-2 text-3xl font-black" data-testid="weekly-report-focused-ehr-value">
-                {report.focusedEhr} units/hr
+                {formatYield(report.focusedEhr, report.focusedEhrStatus, "No focused hours logged")}
               </p>
             </Card>
             <Card testId="weekly-report-slope-card">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">4-week slope</p>
               <p className="font-heading mt-2 text-3xl font-black" data-testid="weekly-report-slope-value">
-                {report.slope}%
+                {formatSlope(report)}
               </p>
             </Card>
           </section>
@@ -258,22 +320,26 @@ export default function WeeklyReportPage() {
           <Card className="grid gap-4 md:grid-cols-2" testId="weekly-report-summary-card">
             <div data-testid="weekly-report-stage-row">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Stage</p>
-              <p className="mt-1 text-lg" data-testid="weekly-report-stage-value">{report.stage}</p>
+              <p className="mt-1 text-lg" data-testid="weekly-report-stage-value">{report.stage ?? "Unavailable"}</p>
             </div>
             <div data-testid="weekly-report-target-row">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Target range</p>
               <p className="mt-1 text-lg" data-testid="weekly-report-target-value">
-                {report.targetRange.min}% to {report.targetRange.max}%
+                {report.targetRange
+                  ? `${report.targetRange.min}% to ${report.targetRange.max}%`
+                  : "Unavailable"}
               </p>
             </div>
             <div data-testid="weekly-report-momentum-row">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Momentum status</p>
-              <p className="mt-1 text-lg" data-testid="weekly-report-momentum-value">{report.momentum}</p>
+              <p className="mt-1 text-lg" data-testid="weekly-report-momentum-value">
+                {report.momentum ?? "Insufficient history"}
+              </p>
             </div>
             <div data-testid="weekly-report-projection-row">
               <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Projection (conditional)</p>
               <p className="mt-1 text-lg" data-testid="weekly-report-projection-value">
-                {report.projection.low} - {report.projection.high} projected units/hr
+                {formatProjection(report)}
               </p>
             </div>
             <div className="md:col-span-2" data-testid="weekly-report-bottleneck-row">
