@@ -80,6 +80,24 @@ def _set_openai_key_ciphertext(email: str, ciphertext: str | None, last4: str | 
     assert cursor.rowcount == 1, f"Expected test user {email} to exist before corrupting stored API key"
 
 
+def _latest_weekly_plan_status(email: str) -> tuple[str, bool]:
+    with sqlite3.connect(_test_database_path()) as connection:
+        row = connection.execute(
+            '''
+            SELECT plan."growthStatus", plan."leverChangeRecommended"
+            FROM "WeeklyPlan" AS plan
+            JOIN "User" AS user ON user."id" = plan."userId"
+            WHERE user."email" = ?
+            ORDER BY plan."weekStart" DESC
+            LIMIT 1
+            ''',
+            (email,),
+        ).fetchone()
+
+    assert row is not None, f"Expected a weekly plan for {email}"
+    return str(row[0]), bool(row[1])
+
+
 def test_authenticated_session_is_available(base_url: str, auth_client: requests.Session):
     response = auth_client.get(f"{base_url}/auth/session", timeout=20)
     assert response.status_code == 200
@@ -122,6 +140,53 @@ def test_authenticated_revenue_save_with_signals(base_url: str, auth_client: req
     assert data["ok"] is True
     assert "strategy" in data
     assert data["signals"]["trafficSessions"] == 140
+
+
+def test_zero_hour_revenue_history_keeps_strategy_slope_neutral(base_url: str):
+    email = f"qa.zero-hour-slope.{int(time.time())}@zcvios.local"
+    password = "ZeroHourSlopePass123!"
+    session: requests.Session | None = None
+
+    try:
+        register_response = requests.post(
+            f"{base_url}/rpc/register",
+            json={"name": "QA Zero Hour Slope", "email": email, "password": password},
+            timeout=20,
+        )
+        assert register_response.status_code == 200
+
+        session = login_session(base_url, email, password)
+        current_week = date.today()
+        previous_week = current_week - timedelta(days=7)
+
+        for week_start, revenue in ((previous_week, 60), (current_week, 120)):
+            response = session.post(
+                f"{base_url}/rpc/revenue",
+                json={
+                    "weekStart": week_start.isoformat(),
+                    "revenue": revenue,
+                    "note": "pytest-zero-hour-slope",
+                },
+                timeout=20,
+            )
+            assert response.status_code == 200
+            assert response.json().get("ok") is True
+
+        growth_status, lever_change_recommended = _latest_weekly_plan_status(email)
+        assert growth_status == "below_target"
+        assert lever_change_recommended is False
+    finally:
+        if session is not None:
+            try:
+                session.delete(
+                    f"{base_url}/rpc/data-delete",
+                    json={"confirmation": "DELETE"},
+                    timeout=20,
+                )
+            except requests.RequestException:
+                pass
+            finally:
+                session.close()
 
 
 def test_corrupted_openai_key_falls_back_without_breaking_core_routes(base_url: str):
