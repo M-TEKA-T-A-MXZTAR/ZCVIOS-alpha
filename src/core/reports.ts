@@ -46,7 +46,7 @@ export const calculateWeeklyReport = ({
   );
 
   const hours = weeklyHours(thisWeekLogs);
-  const leverEhr = calcEhr(thisWeekRevenue?.revenueCents ?? 0, hours.leverHours);
+  const focusedEhr = calcEhr(thisWeekRevenue?.revenueCents ?? 0, hours.focusedHours);
   const totalEhr = calcEhr(thisWeekRevenue?.revenueCents ?? 0, hours.totalHours);
 
   const ehrSeries = revenues.map((week) => {
@@ -57,14 +57,14 @@ export const calculateWeeklyReport = ({
         item.date.getTime() <= revenueWeekEnd.getTime(),
     );
     const weekHours = weeklyHours(weekLogs);
-    return calcEhr(week.revenueCents, weekHours.leverHours);
+    return calcEhr(week.revenueCents, weekHours.focusedHours);
   });
 
   const slope = rollingSlope(ehrSeries.slice(-4));
-  const stage = stageFromEhr(leverEhr);
+  const stage = stageFromEhr(focusedEhr);
   const targetRange = stageTarget(stage);
   const momentum = momentumStatus(slope, targetRange);
-  const projection = projectionRange(leverEhr, slope);
+  const projection = projectionRange(focusedEhr, slope);
 
   return {
     weekStart,
@@ -76,7 +76,7 @@ export const calculateWeeklyReport = ({
       churnedCustomers: thisWeekRevenue?.churnedCustomers ?? null,
       grossMarginPct: thisWeekRevenue?.grossMarginPct ?? null,
     },
-    leverEhr,
+    focusedEhr,
     totalEhr,
     fullLoggingEnabled,
     slope,
@@ -136,7 +136,7 @@ export const calculateMonthlyReport = ({
     return {
       period: `W${index + 1}`,
       revenue: Number((week.revenueCents / 100).toFixed(2)),
-      ehr: calcEhr(week.revenueCents, weekHours.leverHours),
+      ehr: calcEhr(week.revenueCents, weekHours.focusedHours),
     };
   });
 
