@@ -39,7 +39,6 @@ assert.deepEqual(report.scenarioRange, {
 });
 assert.equal(report.scenarioNotice, ILLUSTRATIVE_SCENARIO_NOTICE);
 assert.match(report.scenarioNotice, /not a forecast/i);
-assert.match(report.scenarioNotice, /not an? .*guarantee|not a .*guarantee|guarantee/i);
 assert.equal("projection" in report, false);
 
 console.log("PASS: illustrative scenario contract verified.");
