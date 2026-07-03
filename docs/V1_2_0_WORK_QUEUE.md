@@ -1,10 +1,14 @@
 # v1.2.0-alpha Work Queue
 
+## Status and authority
+
+**Historical execution input.** The [Master Build Plan](MASTER_BUILD_PLAN.md) controls current build order, and the [Progress Metric Contract](PROGRESS_METRIC_CONTRACT.md) controls focused-work category semantics.
+
+The earlier LEVER-only focused-yield statement in this document is superseded. Focused execution includes both `LEVER` and `ASSET_BUILD`.
+
 ## Purpose
 
 This document breaks the v1.2.0-alpha execution plan into practical implementation work items.
-
-**Source of truth:** [V1_2_0_EXECUTION_PLAN.md](V1_2_0_EXECUTION_PLAN.md)
 
 The work queue is focused on local-first planning, workflow tracking, progress-metric clarity, and weekly review improvements.
 
@@ -49,29 +53,30 @@ Rationale:
 
 - Fix division-by-zero handling when no hours are logged
 - Handle zero-revenue weeks clearly
-- Separate focused-session yield, using `LEVER` category hours only, from total-session yield, using all logged hours
-- Document calculation methodology in code comments
+- Define focused-session yield using `LEVER` plus `ASSET_BUILD` category hours
+- Define total-session yield using all logged hours
+- Document calculation methodology in the authoritative metric contract
 
 **Acceptance criteria:**
 
 - [ ] Zero-hour weeks display “No hours logged” instead of `$0/h` or `NaN`
 - [ ] Zero-revenue weeks display “No revenue recorded”
-- [ ] Focused-session yield calculation excludes non-LEVER category hours
-- [ ] Total-session yield calculation includes all logged hours
-- [ ] Calculation logic is documented in `src/lib/metrics.ts` comments
+- [x] Focused-session yield includes `LEVER` and `ASSET_BUILD`, and excludes `MAINTENANCE` and `DRIFT`
+- [x] Total-session yield includes all logged hours
+- [x] Calculation categories and formulas are documented in `docs/PROGRESS_METRIC_CONTRACT.md`
 - [ ] UI does not imply guaranteed or predicted income
 
 **Dependencies:** None
 
 **Implementation notes:**
 
-- Primary file: `src/lib/metrics.ts`
-- Check the progress-metric calculation function for division handling
-- Check `weeklyHours` function for category filtering
-- Update report components to use the correct progress-metric variant
-- Add JSDoc comments explaining formulas
+- Authoritative calculation: `src/core/progress.ts`
+- Weekly/monthly contract: `src/core/reports.ts`
+- Browser report presentation: `src/app/(app)/reports/weekly/page.tsx`
+- Focused category semantics are defined by `PROGRESS_METRIC_CONTRACT.md`
+- Missing-state and projection-language work remains separate
 
-**Estimated scope:** Small, likely 1–2 files
+**Estimated scope:** Superseded by bounded P0.3 milestones in the Master Build Plan
 
 ---
 
@@ -175,7 +180,7 @@ ZCcode is used as a communication and specification format. It is not executable
 
 - Review `docs/ZCCODE_LANGUAGE.md` for format reference
 - Extract interface from `src/lib/ai.ts` for mission and strategy specs
-- Extract interface from `src/lib/metrics.ts` for progress-metric spec
+- Extract interface from the authoritative core metric modules
 - Keep specs descriptive, not executable
 - Prefer clarity over clever syntax
 
@@ -226,7 +231,7 @@ ZCcode is used as a communication and specification format. It is not executable
 
 | Work Item | Status | Started | Completed | Notes |
 |-----------|--------|---------|-----------|-------|
-| W1: Progress Metric Refinement | Not Started | - | - | Start here |
+| W1: Progress Metric Refinement | Active under P0.3 | 2026-07-03 | - | Category contract implemented on `pr77`; missing-state and projection work remain |
 | W2: Lever History | Not Started | - | - | After W1 |
 | W3: Mission Completion | Not Started | - | - | Independent |
 | W4: ZCcode Specs | Not Started | - | - | Independent |
