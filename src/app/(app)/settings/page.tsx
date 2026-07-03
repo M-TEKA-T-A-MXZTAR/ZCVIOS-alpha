@@ -207,7 +207,7 @@ export default function SettingsPage() {
         <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Pause mode</p>
         <p className="mt-2 text-sm text-zinc-300" data-testid="settings-pause-status-text">
           {pauseState.isPaused
-            ? `Paused until ${pauseState.pauseUntil ? new Date(pauseState.pauseUntil).toLocaleDateString() : "configured date"}`
+            ? `Paused until ${pauseState.pauseUntil ?? "configured date"}`
             : "Not paused"}
         </p>
         <div className="mt-4 flex flex-wrap gap-3" data-testid="settings-pause-actions">
