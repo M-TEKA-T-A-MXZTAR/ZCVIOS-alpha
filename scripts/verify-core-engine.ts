@@ -312,6 +312,7 @@ const maintenanceOnlyWeeklyReport = calculateWeeklyReport({
 });
 assert.equal(maintenanceOnlyWeeklyReport.leverEhr, 0);
 assert.equal(maintenanceOnlyWeeklyReport.totalEhr, 60);
+assert.deepEqual(maintenanceOnlyWeeklyReport.chartData, [{ week: "W1", revenue: 60, ehr: 0 }]);
 
 const noLogMonthlyReport = calculateMonthlyReport({
   now: new Date(2026, 6, 1),
