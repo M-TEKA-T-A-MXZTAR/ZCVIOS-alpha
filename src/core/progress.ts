@@ -1,4 +1,12 @@
-import type { Lever, ProgressStage, RevenueRecord, WorkLogRecord } from "@/core/domain";
+import type {
+  Lever,
+  LogCategory,
+  ProgressStage,
+  RevenueRecord,
+  WorkLogRecord,
+} from "@/core/domain";
+
+export const FOCUSED_WORK_CATEGORIES: readonly LogCategory[] = ["LEVER", "ASSET_BUILD"];
 
 export const toHours = (minutes: number) => Number((minutes / 60).toFixed(2));
 
@@ -43,8 +51,8 @@ export const momentumStatus = (slope: number, target: { min: number; max: number
 };
 
 export const weeklyHours = (logs: WorkLogRecord[]) => {
-  const leverMinutes = logs
-    .filter((item) => item.category === "LEVER" || item.category === "ASSET_BUILD")
+  const focusedMinutes = logs
+    .filter((item) => FOCUSED_WORK_CATEGORIES.includes(item.category))
     .reduce((acc, item) => acc + item.minutes, 0);
   const totalMinutes = logs.reduce((acc, item) => acc + item.minutes, 0);
   const driftMinutes = logs
@@ -52,7 +60,7 @@ export const weeklyHours = (logs: WorkLogRecord[]) => {
     .reduce((acc, item) => acc + item.minutes, 0);
 
   return {
-    leverHours: toHours(leverMinutes),
+    focusedHours: toHours(focusedMinutes),
     totalHours: toHours(totalMinutes),
     driftRatio: totalMinutes ? Number((driftMinutes / totalMinutes).toFixed(3)) : 0,
   };
