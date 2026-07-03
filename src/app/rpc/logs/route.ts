@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const input = schema.parse(body);
     const date = parseDateOnly(input.date);
-    const today = todayDate();
+    const today = todayDate(new Date(), profile.timeZone);
 
     if (date.getTime() > today.getTime()) {
       return NextResponse.json({ error: "Future dates are not allowed for logs." }, { status: 400 });

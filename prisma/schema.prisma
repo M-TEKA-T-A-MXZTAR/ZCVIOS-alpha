@@ -90,6 +90,7 @@ model User {
   missions            DailyMission[]
   pauses              PauseWindow[]
   freedomDefinition   FreedomDefinition?
+  calendar            ProfileCalendar?
 }
 
 model WeeklyRevenue {

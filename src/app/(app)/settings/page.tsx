@@ -19,21 +19,29 @@ export default function SettingsPage() {
   const [apiKey, setApiKey] = useState("");
   const [customPauseDate, setCustomPauseDate] = useState("");
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [savedTimeZone, setSavedTimeZone] = useState("");
+  const [timeZoneInput, setTimeZoneInput] = useState("");
+
+  const detectedTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   const load = async () => {
-    const [keyRes, pauseRes] = await Promise.all([fetch("/rpc/openai-key"), fetch("/rpc/pause")]);
+    const [keyRes, pauseRes, calendarRes] = await Promise.all([
+      fetch("/rpc/openai-key"),
+      fetch("/rpc/pause"),
+      fetch("/rpc/profile-calendar"),
+    ]);
     if (keyRes.ok) setApiState(await keyRes.json());
     if (pauseRes.ok) setPauseState(await pauseRes.json());
+    if (calendarRes.ok) {
+      const cal = await calendarRes.json();
+      setSavedTimeZone(cal.timeZone ?? "");
+      setTimeZoneInput(cal.timeZone ?? "");
+    }
   };
 
   useEffect(() => {
-    const run = async () => {
-      const [keyRes, pauseRes] = await Promise.all([fetch("/rpc/openai-key"), fetch("/rpc/pause")]);
-      if (keyRes.ok) setApiState(await keyRes.json());
-      if (pauseRes.ok) setPauseState(await pauseRes.json());
-    };
-
-    run();
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const saveApiKey = async (event: FormEvent) => {
@@ -77,6 +85,24 @@ export default function SettingsPage() {
     }
 
     toast.success(mode === "resume" ? "Pause cleared." : "Pause mode updated.");
+    await load();
+  };
+
+  const saveTimeZone = async (event: FormEvent) => {
+    event.preventDefault();
+    const response = await fetch("/rpc/profile-calendar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ timeZone: timeZoneInput }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      toast.error((data as { error?: string }).error ?? "Unable to save time zone.");
+      return;
+    }
+
+    toast.success("Time zone saved.");
     await load();
   };
 
@@ -138,6 +164,42 @@ export default function SettingsPage() {
           <Button variant="ghost" onClick={removeApiKey} data-testid="settings-openai-remove-button">
             Remove key
           </Button>
+        </form>
+      </Card>
+
+      <Card testId="settings-timezone-card">
+        <p className="text-xs uppercase tracking-[0.16em] text-zinc-500">Calendar time zone</p>
+        <h2 className="font-heading mt-2 text-3xl font-black" data-testid="settings-timezone-heading">
+          Time Zone
+        </h2>
+        <p className="mt-2 text-sm text-zinc-400" data-testid="settings-timezone-saved-text">
+          {savedTimeZone ? `Saved: ${savedTimeZone}` : "No time zone saved."}
+        </p>
+        {detectedTimeZone && detectedTimeZone !== savedTimeZone && (
+          <p className="mt-1 text-sm text-zinc-500" data-testid="settings-timezone-detected-text">
+            Browser detected: {detectedTimeZone}
+          </p>
+        )}
+
+        <form onSubmit={saveTimeZone} className="mt-4 flex flex-wrap gap-3" data-testid="settings-timezone-form">
+          <Input
+            value={timeZoneInput}
+            onChange={(e) => setTimeZoneInput(e.target.value)}
+            placeholder="e.g. Europe/London"
+            className="max-w-xs"
+            data-testid="settings-timezone-input"
+          />
+          <Button type="submit" data-testid="settings-timezone-save-button">Save zone</Button>
+          {detectedTimeZone && detectedTimeZone !== savedTimeZone && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setTimeZoneInput(detectedTimeZone)}
+              data-testid="settings-timezone-use-detected-button"
+            >
+              Use detected zone
+            </Button>
+          )}
         </form>
       </Card>
 

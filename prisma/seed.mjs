@@ -59,6 +59,12 @@ async function run() {
     },
   });
 
+  await prisma.profileCalendar.upsert({
+    where: { ownerId: user.id },
+    update: {},
+    create: { ownerId: user.id, ianaZone: "UTC" },
+  });
+
   const now = new Date();
   const thisMonday = toMonday(now);
   const weekStarts = Array.from({ length: 6 }, (_, i) => {

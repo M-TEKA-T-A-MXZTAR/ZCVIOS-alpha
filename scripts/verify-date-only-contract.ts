@@ -12,7 +12,7 @@ import {
   parseDateOnly,
   startOfWeekMonday,
 } from "../src/core/date-only";
-import { getOperatorTimeZone, todayDate } from "../src/lib/time";
+import { todayDate, validateIanaTimeZone } from "../src/lib/time";
 
 const canonical = parseDateOnly("2026-07-03");
 assert.equal(canonical.toISOString(), "2026-07-03T00:00:00.000Z");
@@ -29,6 +29,7 @@ const boundaryInstant = new Date("2026-07-03T23:30:00.000Z");
 assert.equal(dateOnlyInTimeZone(boundaryInstant, "Pacific/Auckland"), "2026-07-04");
 assert.equal(dateOnlyInTimeZone(boundaryInstant, "Pacific/Honolulu"), "2026-07-03");
 assert.equal(formatDateOnly(todayDate(boundaryInstant, "Pacific/Auckland")), "2026-07-04");
+assert.equal(formatDateOnly(todayDate(boundaryInstant, "Europe/London")), "2026-07-04");
 assert.equal(formatDateOnly(todayDate(boundaryInstant, "Pacific/Honolulu")), "2026-07-03");
 
 assert.equal(
@@ -89,22 +90,11 @@ void zonedDateOnly;
 const uncheckedDateOnly: DateOnlyString = "2026-07-03";
 void uncheckedDateOnly;
 
-const originalOperatorTimeZone = process.env.ZCVIOS_OPERATOR_TIME_ZONE;
-try {
-  process.env.ZCVIOS_OPERATOR_TIME_ZONE = "Pacific/Auckland";
-  assert.equal(getOperatorTimeZone(), "Pacific/Auckland");
-
-  process.env.ZCVIOS_OPERATOR_TIME_ZONE = "Pacific/Honolulu";
-  assert.equal(getOperatorTimeZone(), "Pacific/Honolulu");
-
-  process.env.ZCVIOS_OPERATOR_TIME_ZONE = "Invalid/Zone";
-  assert.throws(() => getOperatorTimeZone(), RangeError);
-} finally {
-  if (originalOperatorTimeZone === undefined) {
-    delete process.env.ZCVIOS_OPERATOR_TIME_ZONE;
-  } else {
-    process.env.ZCVIOS_OPERATOR_TIME_ZONE = originalOperatorTimeZone;
-  }
-}
+assert.equal(validateIanaTimeZone("Pacific/Auckland"), "Pacific/Auckland");
+assert.equal(validateIanaTimeZone("Europe/London"), "Europe/London");
+assert.equal(validateIanaTimeZone("America/New_York"), "America/New_York");
+assert.equal(validateIanaTimeZone("  Pacific/Auckland  "), "Pacific/Auckland");
+assert.throws(() => validateIanaTimeZone(""), RangeError);
+assert.throws(() => validateIanaTimeZone("Invalid/Zone"), RangeError);
 
 console.log("PASS: date-only contract verified.");

@@ -4,7 +4,7 @@ import { Lever } from "@prisma/client";
 import { LEVER_OPTIONS } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
-import { startOfWeekMonday } from "@/lib/time";
+import { startOfWeekMonday, todayDate } from "@/lib/time";
 import { unauthorized } from "@/lib/http";
 
 const schema = z.object({
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Lever not allowed" }, { status: 400 });
     }
 
-    const weekStart = startOfWeekMonday();
+    const weekStart = startOfWeekMonday(todayDate(new Date(), profile.timeZone));
     const strategy = await prisma.weeklyPlan.upsert({
       where: { userId_weekStart: { userId: profile.id, weekStart } },
       update: {

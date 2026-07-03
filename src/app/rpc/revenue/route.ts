@@ -22,7 +22,7 @@ export async function GET() {
   const profile = await requireActiveProfile();
   if (!profile) return unauthorized();
 
-  const weekStart = startOfWeekMonday(todayDate());
+  const weekStart = startOfWeekMonday(todayDate(new Date(), profile.timeZone));
 
   const [current, recent, strategy] = await Promise.all([
     prisma.weeklyRevenue.findUnique({
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const input = schema.parse(body);
-    const inputDate = input.weekStart ? parseDateOnly(input.weekStart) : todayDate();
+    const inputDate = input.weekStart ? parseDateOnly(input.weekStart) : todayDate(new Date(), profile.timeZone);
     const weekStart = startOfWeekMonday(inputDate);
 
     const revenue = await prisma.weeklyRevenue.upsert({

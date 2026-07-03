@@ -3,13 +3,13 @@ import { decryptApiKeyOrNull } from "@/lib/crypto";
 import { getOrCreateDailyMission } from "@/lib/engine";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
-import { endOfWeekMonday, startOfWeekMonday } from "@/lib/time";
+import { endOfWeekMonday, startOfWeekMonday, todayDate } from "@/lib/time";
 import { unauthorized } from "@/lib/http";
 
-const getMeta = async (userId: string) => {
-  const now = new Date();
-  const weekStart = startOfWeekMonday(now);
-  const day = now.getDay();
+const getMeta = async (userId: string, timeZone: string) => {
+  const today = todayDate(new Date(), timeZone);
+  const weekStart = startOfWeekMonday(today);
+  const day = today.getUTCDay();
 
   const revenue = await prisma.weeklyRevenue.findUnique({
     where: { userId_weekStart: { userId, weekStart } },
@@ -19,7 +19,7 @@ const getMeta = async (userId: string) => {
     where: {
       userId,
       isActive: true,
-      endDate: { gte: now },
+      endDate: { gte: today },
     },
   });
 
@@ -49,8 +49,8 @@ export async function GET() {
 
   const user = await prisma.user.findUnique({ where: { id: profile.id } });
   const apiKey = decryptApiKeyOrNull(user?.openAiApiKeyEncrypted);
-  const result = await getOrCreateDailyMission({ userId: profile.id, apiKey });
-  const meta = await getMeta(profile.id);
+  const result = await getOrCreateDailyMission({ userId: profile.id, apiKey, timeZone: profile.timeZone });
+  const meta = await getMeta(profile.id, profile.timeZone);
 
   return NextResponse.json({
     ...result,
@@ -67,6 +67,7 @@ export async function POST() {
   const result = await getOrCreateDailyMission({
     userId: profile.id,
     apiKey,
+    timeZone: profile.timeZone,
     forceRegenerate: true,
   });
 

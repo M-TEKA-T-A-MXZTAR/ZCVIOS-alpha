@@ -7,6 +7,6 @@ export async function GET() {
   const profile = await requireActiveProfile();
   if (!profile) return unauthorized();
 
-  const report = await buildWeeklyReport(profile.id);
+  const report = await buildWeeklyReport(profile.id, profile.timeZone);
   return NextResponse.json(report);
 }
