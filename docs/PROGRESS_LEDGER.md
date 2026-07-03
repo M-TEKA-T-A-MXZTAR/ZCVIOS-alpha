@@ -39,7 +39,7 @@ The ledger is append-only in meaning:
 | Audited main | `bbf8c002dd9d63c5cbdd5c20786898409c012e8b` |
 | Latest merged milestone PR | #75 |
 | Current main merge commit | `36b2533aa6ff92c6ec954bd72a241df5b007fc98` |
-| Active reliability work | `pr76` — zero-baseline strategy slope; PR not yet opened |
+| Active reliability work | Draft PR #76 / `pr76` — zero-baseline strategy slope |
 | Browser runtime | Operational alpha; reliability repair required |
 | Desktop runtime | M8.1 operator baseline implemented; parity incomplete |
 | Linux packaging | Debian/AppImage test-build capability |
@@ -373,8 +373,8 @@ Full analysis: [State-of-System Audit — 2026-07-01](STATE_OF_SYSTEM_AUDIT_2026
 - **Milestone / audit IDs:** P0.3; AUD-001
 - **Status before:** `src/lib/engine.ts` still replaced zero lever hours with one; `rollingSlope([0, 0])` produced `-100` by replacing a zero baseline with one
 - **Change:** Prepared `pr76` to preserve actual zero hours in strategy history, keep zero-baseline slopes neutral, extend deterministic fixtures, and add an authenticated two-week no-log revenue test
-- **PR / branch:** Pending PR #76 / `pr76`
+- **PR / branch:** #76 / `pr76` — draft
 - **Verification requested:** Dependency review and one final root `zcvios-ci` run covering core, lint, build, Prisma, and isolated integration tests
 - **Status after:** P0.3 Active — final AUD-001 calculation slice prepared but unverified
 - **Unresolved risk:** AUD-002 focused-work category definition and AUD-022 projection language remain separate decisions
-- **Next allowed action:** Review the five-file diff, open one draft PR, and inspect one final check suite
+- **Next allowed action:** Inspect final-head checks and review findings; repair only concrete defects before merge consideration
