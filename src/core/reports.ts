@@ -5,8 +5,8 @@ import type {
 } from "@/core/domain";
 import {
   calcEhr,
+  illustrativeScenarioRange,
   momentumStatus,
-  projectionRange,
   rollingSlope,
   stageFromEhr,
   stageTarget,
@@ -15,6 +15,9 @@ import {
 
 const MILLISECONDS_PER_DAY = 1000 * 60 * 60 * 24;
 const AVERAGE_DAYS_PER_MONTH = 30.4;
+
+export const ILLUSTRATIVE_SCENARIO_NOTICE =
+  "Illustrative only. This range is not a forecast, income prediction, or guarantee.";
 
 export type ValueAvailability = "available" | "missing";
 export type EhrAvailability = "available" | "missing_revenue" | "missing_hours";
@@ -113,10 +116,10 @@ export const calculateWeeklyReport = ({
     slopeMetric.value === null || targetRange === null
       ? null
       : momentumStatus(slopeMetric.value, targetRange);
-  const projection =
+  const scenarioRange =
     focusedEhrMetric.value === null || slopeMetric.value === null
       ? null
-      : projectionRange(focusedEhrMetric.value, slopeMetric.value);
+      : illustrativeScenarioRange(focusedEhrMetric.value, slopeMetric.value);
 
   return {
     weekStart,
@@ -142,7 +145,8 @@ export const calculateWeeklyReport = ({
     targetRange,
     momentum,
     stage,
-    projection,
+    scenarioRange,
+    scenarioNotice: ILLUSTRATIVE_SCENARIO_NOTICE,
     lever: strategy?.selectedLever ?? "Distribution",
     bottleneckNote:
       strategy?.reasoningSummary ??
