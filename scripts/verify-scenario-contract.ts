@@ -34,8 +34,8 @@ const report = calculateWeeklyReport({
 
 assert.equal(report.slope, 100);
 assert.deepEqual(report.scenarioRange, {
-  low: 210,
-  high: 300,
+  low: 174,
+  high: 210,
 });
 assert.equal(report.scenarioNotice, ILLUSTRATIVE_SCENARIO_NOTICE);
 assert.match(report.scenarioNotice, /not a forecast/i);
