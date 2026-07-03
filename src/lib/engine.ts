@@ -42,11 +42,13 @@ type StrategyArgs = {
 };
 
 export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart, note, signals }: StrategyArgs) => {
+  const historyStart = new Date(weekStart.getTime() - MILLISECONDS_PER_DAY * 28);
+
   const recentWeeks = await prisma.weeklyRevenue.findMany({
     where: {
       userId,
       weekStart: {
-        gte: new Date(weekStart.getTime() - MILLISECONDS_PER_DAY * 28),
+        gte: historyStart,
         lte: weekStart,
       },
     },
@@ -57,7 +59,7 @@ export const runStrategyOnWeeklyRevenueSave = async ({ userId, apiKey, weekStart
     where: {
       userId,
       date: {
-        gte: weekStart,
+        gte: historyStart,
         lte: endOfWeekMonday(weekStart),
       },
     },

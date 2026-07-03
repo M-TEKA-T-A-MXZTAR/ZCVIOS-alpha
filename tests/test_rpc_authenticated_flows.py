@@ -251,6 +251,93 @@ def test_zero_hour_revenue_history_keeps_strategy_slope_neutral(base_url: str):
                 session.close()
 
 
+def test_historical_focused_logs_included_in_strategy_slope(base_url: str):
+    email = f"qa.history-slope.{int(time.time())}@zcvios.local"
+    password = "HistorySlopePass123!"
+    session: requests.Session | None = None
+
+    try:
+        register_response = requests.post(
+            f"{base_url}/rpc/register",
+            json={"name": "QA History Slope", "email": email, "password": password},
+            timeout=20,
+        )
+        assert register_response.status_code == 200
+
+        session = login_session(base_url, email, password)
+        current_week = date.today()
+        previous_week = current_week - timedelta(days=7)
+
+        # Previous week: 60 min ASSET_BUILD + 60 revenue → EHR ~60
+        log_response = session.post(
+            f"{base_url}/rpc/logs",
+            json={
+                "date": previous_week.isoformat(),
+                "minutes": 60,
+                "category": "ASSET_BUILD",
+                "completed": True,
+                "note": "pytest-history-slope-prev",
+            },
+            timeout=20,
+        )
+        assert log_response.status_code == 200
+
+        revenue_response = session.post(
+            f"{base_url}/rpc/revenue",
+            json={
+                "weekStart": previous_week.isoformat(),
+                "revenue": 60,
+                "note": "pytest-history-slope-prev",
+            },
+            timeout=20,
+        )
+        assert revenue_response.status_code == 200
+        assert revenue_response.json().get("ok") is True
+
+        # Current week: 60 min ASSET_BUILD + 120 revenue → EHR ~120
+        log_response = session.post(
+            f"{base_url}/rpc/logs",
+            json={
+                "date": current_week.isoformat(),
+                "minutes": 60,
+                "category": "ASSET_BUILD",
+                "completed": True,
+                "note": "pytest-history-slope-curr",
+            },
+            timeout=20,
+        )
+        assert log_response.status_code == 200
+
+        revenue_response = session.post(
+            f"{base_url}/rpc/revenue",
+            json={
+                "weekStart": current_week.isoformat(),
+                "revenue": 120,
+                "note": "pytest-history-slope-curr",
+            },
+            timeout=20,
+        )
+        assert revenue_response.status_code == 200
+        assert revenue_response.json().get("ok") is True
+
+        # Positive slope from EHR 60 → 120 must yield above_target, not neutral.
+        growth_status, _ = _latest_weekly_plan_status(email)
+        assert growth_status == "above_target"
+    finally:
+        if session is not None:
+            try:
+                session.delete(
+                    f"{base_url}/rpc/data-delete",
+                    json={"confirmation": "DELETE"},
+                    timeout=20,
+                )
+            except requests.RequestException:
+                # Account deletion is best-effort teardown and must not hide the test result.
+                pass
+            finally:
+                session.close()
+
+
 def test_corrupted_openai_key_falls_back_without_breaking_core_routes(base_url: str):
     email = f"qa.corrupt-key.{int(time.time())}@zcvios.local"
     password = "CorruptKeyPass123!"
