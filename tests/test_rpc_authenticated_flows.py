@@ -184,6 +184,7 @@ def test_zero_hour_revenue_history_keeps_strategy_slope_neutral(base_url: str):
                     timeout=20,
                 )
             except requests.RequestException:
+                # Account deletion is best-effort teardown and must not hide the test result.
                 pass
             finally:
                 session.close()
