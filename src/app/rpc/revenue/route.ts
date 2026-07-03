@@ -4,7 +4,7 @@ import { decryptApiKeyOrNull } from "@/lib/crypto";
 import { runStrategyOnWeeklyRevenueSave } from "@/lib/engine";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
-import { startOfWeekMonday } from "@/lib/time";
+import { parseDateOnly, startOfWeekMonday, todayDate } from "@/lib/time";
 import { unauthorized } from "@/lib/http";
 
 const schema = z.object({
@@ -22,7 +22,7 @@ export async function GET() {
   const profile = await requireActiveProfile();
   if (!profile) return unauthorized();
 
-  const weekStart = startOfWeekMonday();
+  const weekStart = startOfWeekMonday(todayDate());
 
   const [current, recent, strategy] = await Promise.all([
     prisma.weeklyRevenue.findUnique({
@@ -69,7 +69,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const input = schema.parse(body);
-    const weekStart = input.weekStart ? startOfWeekMonday(new Date(input.weekStart)) : startOfWeekMonday();
+    const inputDate = input.weekStart ? parseDateOnly(input.weekStart) : todayDate();
+    const weekStart = startOfWeekMonday(inputDate);
 
     const revenue = await prisma.weeklyRevenue.upsert({
       where: { userId_weekStart: { userId: profile.id, weekStart } },
