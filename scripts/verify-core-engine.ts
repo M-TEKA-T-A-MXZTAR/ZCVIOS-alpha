@@ -320,6 +320,8 @@ const noLogMonthlyReport = calculateMonthlyReport({
   weeks: [weeklyRevenues[0]!],
   logs: [],
 });
+assert.equal(noLogMonthlyReport.totalHours, 0);
+assert.equal(noLogMonthlyReport.averageEhr, 0);
 assert.deepEqual(noLogMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
 
 const maintenanceOnlyMonthlyReport = calculateMonthlyReport({
@@ -328,6 +330,8 @@ const maintenanceOnlyMonthlyReport = calculateMonthlyReport({
   weeks: [weeklyRevenues[0]!],
   logs: maintenanceOnlyLogs,
 });
+assert.equal(maintenanceOnlyMonthlyReport.totalHours, 1);
+assert.equal(maintenanceOnlyMonthlyReport.averageEhr, 60);
 assert.deepEqual(maintenanceOnlyMonthlyReport.trend, [{ period: "W1", revenue: 60, ehr: 0 }]);
 
 console.log("PASS: deterministic core workflows verified.");
