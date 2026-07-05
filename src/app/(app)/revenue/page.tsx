@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { displayDateOnly } from "@/lib/date-only-display";
 
 type Signals = {
   trafficSessions: number | null;
@@ -227,7 +228,7 @@ export default function RevenuePage() {
             <tbody>
               {data.recent.map((item) => (
                 <tr key={item.weekStart} className="border-b border-zinc-900" data-testid="revenue-history-row">
-                  <td className="py-3" data-testid="revenue-history-week-value">{new Date(item.weekStart).toLocaleDateString()}</td>
+                  <td className="py-3" data-testid="revenue-history-week-value">{displayDateOnly(item.weekStart)}</td>
                   <td className="py-3" data-testid="revenue-history-revenue-value">${item.revenue.toFixed(2)}</td>
                   <td className="py-3" data-testid="revenue-history-traffic-value">{item.trafficSessions ?? "-"}</td>
                   <td className="py-3" data-testid="revenue-history-leads-value">{item.leadsGenerated ?? "-"}</td>

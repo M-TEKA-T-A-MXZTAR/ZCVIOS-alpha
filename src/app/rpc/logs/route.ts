@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { LogCategory } from "@prisma/client";
+import { serializeDateOnlyTransport } from "@/lib/date-only-transport";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
 import { parseDateOnly, todayDate } from "@/lib/time";
@@ -25,14 +26,16 @@ export async function GET() {
   });
 
   return NextResponse.json(
-    logs.map((item) => ({
-      id: item.id,
-      date: item.date,
-      minutes: item.minutes,
-      category: item.category,
-      completed: item.completed,
-      note: item.note,
-    })),
+    serializeDateOnlyTransport(
+      logs.map((item) => ({
+        id: item.id,
+        date: item.date,
+        minutes: item.minutes,
+        category: item.category,
+        completed: item.completed,
+        note: item.note,
+      })),
+    ),
   );
 }
 
@@ -69,14 +72,16 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({
-      id: entry.id,
-      date: entry.date,
-      minutes: entry.minutes,
-      category: entry.category,
-      completed: entry.completed,
-      note: entry.note,
-    });
+    return NextResponse.json(
+      serializeDateOnlyTransport({
+        id: entry.id,
+        date: entry.date,
+        minutes: entry.minutes,
+        category: entry.category,
+        completed: entry.completed,
+        note: entry.note,
+      }),
+    );
   } catch {
     return NextResponse.json({ error: "Invalid log input" }, { status: 400 });
   }

@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { displayDateOnly } from "@/lib/date-only-display";
 
 type Log = {
   id: string;
@@ -145,7 +146,7 @@ export default function LogsPage() {
             <tbody>
               {logs.map((log) => (
                 <tr key={log.id} className="border-b border-zinc-900" data-testid="logs-history-row">
-                  <td className="py-3" data-testid="log-row-date-value">{new Date(log.date).toLocaleDateString()}</td>
+                  <td className="py-3" data-testid="log-row-date-value">{displayDateOnly(log.date)}</td>
                   <td className="py-3" data-testid="log-row-minutes-value">{log.minutes}</td>
                   <td className="py-3" data-testid="log-row-category-value">{log.category}</td>
                   <td className="py-3" data-testid="log-row-completed-value">{log.completed ? "Yes" : "No"}</td>

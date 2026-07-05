@@ -58,6 +58,18 @@ export const formatDateOnly = (date: Date): DateOnlyString => {
 
 export const canonicalDateOnly = (date: Date): Date => parseDateOnly(formatDateOnly(date));
 
+export const isCanonicalDateOnlyStorage = (date: Date): boolean => {
+  assertValidInstant(date);
+  return (
+    date.getUTCHours() === 0 &&
+    date.getUTCMinutes() === 0 &&
+    date.getUTCSeconds() === 0 &&
+    date.getUTCMilliseconds() === 0
+  );
+};
+
+export const normalizeStoredDateOnly = (date: Date): Date => canonicalDateOnly(date);
+
 export const addCalendarDays = (date: Date, days: number): Date => {
   if (!Number.isInteger(days)) {
     throw new RangeError("Calendar-day adjustment must be an integer");

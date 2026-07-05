@@ -6,6 +6,7 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { displayDateOnly } from "@/lib/date-only-display";
 import type {
   EhrAvailability,
   SlopeAvailability,
@@ -222,7 +223,7 @@ export default function WeeklyReportPage() {
           startY: missionY + 36,
           head: [["Field", "Value"]],
           body: [
-            ["Date", new Date(mission.date).toLocaleDateString()],
+            ["Date", displayDateOnly(mission.date)],
             ["Lever", mission.lever],
             ["Primary Task", mission.primaryTask],
             ["Support Task", mission.supportTask ?? "-"],
@@ -248,7 +249,7 @@ export default function WeeklyReportPage() {
         body:
           payload.overrideHistory.length > 0
             ? payload.overrideHistory.map((item) => [
-                new Date(item.weekStart).toLocaleDateString(),
+                displayDateOnly(item.weekStart),
                 item.selectedLever,
                 item.overrideReason ?? "Manual override",
                 new Date(item.updatedAt).toLocaleDateString(),
@@ -383,7 +384,7 @@ export default function WeeklyReportPage() {
                     <>
                       <p className="mt-2 text-sm" data-testid="weekly-review-mission-primary-value">{packet.missionSnapshot.primaryTask}</p>
                       <p className="mt-2 text-xs text-zinc-400" data-testid="weekly-review-mission-meta-value">
-                        {new Date(packet.missionSnapshot.date).toLocaleDateString()} · {packet.missionSnapshot.recommendedMinutes} min · {packet.missionSnapshot.source}
+                        {displayDateOnly(packet.missionSnapshot.date)} · {packet.missionSnapshot.recommendedMinutes} min · {packet.missionSnapshot.source}
                       </p>
                     </>
                   ) : (
@@ -398,7 +399,7 @@ export default function WeeklyReportPage() {
                     {packet.overrideHistory.length > 0 ? (
                       packet.overrideHistory.slice(0, 4).map((item) => (
                         <li key={item.updatedAt} className="border border-zinc-800 p-2" data-testid="weekly-review-override-history-item">
-                          {new Date(item.weekStart).toLocaleDateString()} · {item.selectedLever}
+                          {displayDateOnly(item.weekStart)} · {item.selectedLever}
                         </li>
                       ))
                     ) : (

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { serializeDateOnlyTransport } from "@/lib/date-only-transport";
 import { prisma } from "@/lib/prisma";
 import { requireActiveProfile } from "@/lib/session";
 import {
@@ -29,10 +30,12 @@ export async function GET() {
     orderBy: { endDate: "desc" },
   });
 
-  return NextResponse.json({
-    isPaused: Boolean(activePause),
-    pauseUntil: activePause?.endDate ?? null,
-  });
+  return NextResponse.json(
+    serializeDateOnlyTransport({
+      isPaused: Boolean(activePause),
+      pauseUntil: activePause?.endDate ?? null,
+    }),
+  );
 }
 
 export async function POST(req: Request) {
@@ -84,7 +87,9 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({ ok: true, pauseUntil: pause.endDate });
+    return NextResponse.json(
+      serializeDateOnlyTransport({ ok: true, pauseUntil: pause.endDate }),
+    );
   } catch {
     return NextResponse.json({ error: "Invalid pause request" }, { status: 400 });
   }
