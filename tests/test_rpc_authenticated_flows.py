@@ -3,6 +3,7 @@ import sqlite3
 import time
 from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 import requests
@@ -13,8 +14,37 @@ CORRUPTED_OPENAI_KEY_LAST4 = "9999"
 
 @pytest.fixture(scope="session")
 def base_url() -> str:
-    value = os.environ.get("REACT_APP_BACKEND_URL", "http://localhost:3000")
-    return value.rstrip("/")
+    configured = os.environ.get("ZCVIOS_TEST_BASE_URL", "").strip()
+    assert configured, (
+        "ZCVIOS_TEST_BASE_URL is required for authenticated integration tests. "
+        "npm test does not start the local app runtime. "
+        "Start ZCVIOS locally first, then run for example: "
+        "ZCVIOS_TEST_BASE_URL=http://127.0.0.1:3000 "
+        "ZCVIOS_TEST_DATABASE_PATH=./tmp/zcvios-integration.sqlite npm test"
+    )
+
+    parsed = urlparse(configured)
+    assert parsed.scheme in ("http", "https") and parsed.netloc, (
+        "ZCVIOS_TEST_BASE_URL must be a full http(s) URL, for example "
+        "http://127.0.0.1:3000"
+    )
+
+    value = configured.rstrip("/")
+    try:
+        probe_response = requests.get(f"{value}/auth/csrf", timeout=5)
+    except requests.RequestException as error:
+        pytest.fail(
+            f"ZCVIOS_TEST_BASE_URL is not reachable: {value}. "
+            "Start ZCVIOS locally first; this integration harness does not start the app server. "
+            f"Underlying error: {error}",
+            pytrace=False,
+        )
+
+    assert probe_response.status_code == 200, (
+        f"ZCVIOS_TEST_BASE_URL is reachable but did not expose the expected auth route: {value}. "
+        f"Expected HTTP 200 from /auth/csrf, received {probe_response.status_code}."
+    )
+    return value
 
 
 @pytest.fixture()
