@@ -194,7 +194,7 @@ export function App() {
       ? "Operator starting point"
       : view === "baseline"
         ? "Local operator baseline"
-        : "System boundary";
+        : "Desktop runtime boundary";
 
   return (
     <div className="shell">
@@ -203,7 +203,7 @@ export function App() {
           ZC
         </div>
         <div>
-          <p className="eyebrow">Local decision console</p>
+          <p className="eyebrow">Local desktop console</p>
           <h1>ZCVIOS</h1>
         </div>
 
@@ -233,7 +233,7 @@ export function App() {
       <section className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">Desktop product loop · M8.1</p>
+            <p className="eyebrow">Desktop product surface · P0.4D</p>
             <h2>{viewTitle}</h2>
           </div>
           <div className="profile-chip" aria-label="Active local profile">
@@ -457,6 +457,20 @@ export function App() {
               </article>
 
               <article className="panel">
+                <p className="eyebrow">Desktop runtime contract</p>
+                <h3>Desktop shell owns the visible workspace.</h3>
+                <p>
+                  ZCVIOS should launch as a local desktop program. The rendering layer is an
+                  implementation detail; normal installed use must not require a manual browser step.
+                </p>
+                <ul>
+                  <li>Start local persistence safely.</li>
+                  <li>Show startup progress and actionable errors.</li>
+                  <li>Preserve operator data across restarts.</li>
+                </ul>
+              </article>
+
+              <article className="panel">
                 <p className="eyebrow">Data ownership</p>
                 <h3>Inspect the SQLite data location</h3>
                 <p>
@@ -493,7 +507,7 @@ export function App() {
           </span>
           <span>{bootstrap ? `Schema v${bootstrap.schemaVersion}` : "Schema pending"}</span>
           <span>{baseline?.isComplete ? "Operator baseline complete" : "Baseline setup required"}</span>
-          <span>No listening application server</span>
+          <span>No manual browser step</span>
         </footer>
       </section>
     </div>
