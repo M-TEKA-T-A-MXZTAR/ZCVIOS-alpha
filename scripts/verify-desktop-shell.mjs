@@ -91,7 +91,9 @@ assert.match(appSource, /localProfileProvider/);
 assert.match(appSource, /invoke<string>\("open_data_folder"\)/);
 assert.match(appSource, /Operator baseline/);
 assert.match(appSource, /Recommendations and missions remain/);
-assert.match(appSource, /No listening application server/);
+assert.match(appSource, /Desktop product surface · P0\.4D/);
+assert.match(appSource, /Desktop shell owns the visible workspace/);
+assert.match(appSource, /No manual browser step/);
 assert.doesNotMatch(appSource, /generate.*lever/i);
 assert.doesNotMatch(appSource, /generate.*mission/i);
 
