@@ -28,7 +28,7 @@ export default function RegisterPage() {
     });
 
     if (!response.ok) {
-      toast.error("Unable to create account. Check your inputs.");
+      toast.error("Unable to create local profile. Check your inputs.");
       setLoading(false);
       return;
     }
@@ -39,7 +39,7 @@ export default function RegisterPage() {
       password,
     });
 
-    toast.success("Account created.");
+    toast.success("Local profile created.");
     router.push("/onboarding");
   };
 
@@ -51,10 +51,10 @@ export default function RegisterPage() {
             Operator Setup
           </p>
           <h1 className="font-heading mt-4 text-4xl font-black tracking-tight" data-testid="register-heading">
-            Create your operator account
+            Create your local operator profile
           </h1>
           <p className="mt-4 text-sm text-zinc-400" data-testid="register-description-text">
-            Use email/password now. You can enable Google OAuth later from environment settings.
+            Use email and password for this local runtime. External OAuth stays disabled unless deliberately configured.
           </p>
         </section>
 
@@ -96,14 +96,14 @@ export default function RegisterPage() {
 
           <div className="mt-6 flex gap-3">
             <Button type="submit" disabled={loading} data-testid="register-submit-button">
-              {loading ? "Creating..." : "Create account"}
+              {loading ? "Creating..." : "Create local profile"}
             </Button>
           </div>
 
           <p className="mt-6 text-sm text-zinc-400" data-testid="login-navigation-text">
-            Already have access?{" "}
+            Already have a local profile?{" "}
             <Link href="/login" className="text-zinc-100 underline" data-testid="login-navigation-link">
-              Login
+              Open session
             </Link>
           </p>
         </form>
