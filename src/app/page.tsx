@@ -17,7 +17,7 @@ export default async function Home() {
             ZC-VIOS Core v1.1.0-alpha
           </p>
           <p className="mt-3 border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-400" data-testid="landing-alpha-disclaimer">
-            Alpha disclaimer: this template is focused on core engine behavior for local dev and iterative testing.
+            Alpha disclaimer: this template is focused on core engine behavior for the desktop-local runtime and iterative testing.
           </p>
           <h1 className="font-heading mt-5 text-4xl font-black tracking-tight md:text-6xl" data-testid="landing-main-heading">
             Creator workflow clarity for real operator days.
@@ -34,14 +34,14 @@ export default async function Home() {
               style={{ color: "#09090b" }}
               className="border border-zinc-200 bg-zinc-100 px-6 py-3 text-sm font-semibold uppercase tracking-wider text-black transition-colors duration-200 hover:bg-white"
             >
-              Create account
+              Create local profile
             </Link>
             <Link
               href="/login"
               data-testid="landing-login-link"
               className="border border-zinc-700 bg-zinc-900 px-6 py-3 text-sm font-semibold uppercase tracking-wider text-zinc-100 transition-colors duration-200 hover:bg-zinc-800"
             >
-              Login
+              Open local profile
             </Link>
           </div>
         </section>
