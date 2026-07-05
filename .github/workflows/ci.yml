@@ -20,6 +20,7 @@ jobs:
       NEXTAUTH_SECRET: ci-${{ github.run_id }}-${{ github.run_attempt }}
       NEXTAUTH_URL: http://localhost:3001
       REACT_APP_BACKEND_URL: http://localhost:3001
+      ZCVIOS_TEST_BASE_URL: http://localhost:3001
       ZCVIOS_TEST_DATABASE_PATH: ${{ github.workspace }}/ci-integration.db
 
     steps:
