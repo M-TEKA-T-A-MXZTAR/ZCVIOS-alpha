@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { displayDateOnly } from "@/lib/date-only-display";
 
 type MissionState = {
   mission: {
@@ -175,7 +176,7 @@ export default function DashboardPage() {
       {data.isPaused && (
         <Card className="border-blue-400/50" testId="dashboard-pause-banner">
           <p className="text-sm text-blue-200" data-testid="dashboard-pause-text">
-            Pause mode active until {data.pauseUntil ? new Date(data.pauseUntil).toLocaleDateString() : "configured date"}.
+            Pause mode active until {data.pauseUntil ? displayDateOnly(data.pauseUntil) : "configured date"}.
           </p>
         </Card>
       )}

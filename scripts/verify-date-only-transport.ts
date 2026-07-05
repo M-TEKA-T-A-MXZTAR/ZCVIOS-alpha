@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   isCanonicalDateOnlyStorage,
   normalizeStoredDateOnly,
   parseDateOnly,
 } from "../src/core/date-only";
+import { displayDateOnly } from "../src/lib/date-only-display";
 import {
   isDateOnlyTransportField,
   serializeDateOnlyTransport,
@@ -56,17 +60,63 @@ assert.equal(
 );
 
 const sameCalendarDate = parseDateOnly("2026-07-03");
+assert.equal(
+  (serializeDateOnlyTransport({ date: sameCalendarDate }) as { date: string }).date,
+  "2026-07-03",
+);
+
+assert.equal(displayDateOnly("2026-07-03"), "03/07/2026");
+assert.equal(displayDateOnly("2024-02-29"), "29/02/2024");
+assert.equal(displayDateOnly("2026-12-31"), "31/12/2026");
+assert.equal(displayDateOnly("2027-01-01"), "01/01/2027");
+assert.throws(() => displayDateOnly("2026-7-03"), /Invalid date-only value/);
+assert.throws(() => displayDateOnly("2026-02-30"), /Invalid date-only value/);
+
+const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
+const repositoryRoot = path.resolve(scriptDirectory, "..");
+const readSource = (relativePath: string) =>
+  readFileSync(path.join(repositoryRoot, relativePath), "utf8");
+
+assert.ok(
+  !/new Date\(log\.date\)/.test(readSource("src/app/(app)/logs/page.tsx")),
+  "logs page must not parse date-only log.date with Date",
+);
+assert.ok(
+  !/new Date\(item\.weekStart\)/.test(readSource("src/app/(app)/revenue/page.tsx")),
+  "revenue page must not parse date-only weekStart with Date",
+);
+assert.ok(
+  !/new Date\(data\.pauseUntil\)/.test(readSource("src/app/(app)/dashboard/page.tsx")),
+  "dashboard must not parse date-only pauseUntil with Date",
+);
+const weeklyReportPage = readSource("src/app/(app)/reports/weekly/page.tsx");
+assert.ok(
+  !/new Date\(mission\.date\)/.test(weeklyReportPage),
+  "weekly review PDF must not parse mission date-only values with Date",
+);
+assert.ok(
+  !/new Date\(item\.weekStart\)/.test(weeklyReportPage),
+  "weekly review page must not parse weekStart date-only values with Date",
+);
+assert.ok(
+  /new Date\(item\.updatedAt\)\.toLocaleDateString\(\)/.test(weeklyReportPage),
+  "timestamp rendering for updatedAt should remain Date-based",
+);
+const dateOnlyContractVerification = readSource("scripts/verify-date-only-contract.ts");
 for (const timeZone of [
   "Pacific/Auckland",
   "Europe/London",
   "Pacific/Honolulu",
   "America/New_York",
 ]) {
-  assert.equal(
-    (serializeDateOnlyTransport({ date: sameCalendarDate }) as { date: string }).date,
-    "2026-07-03",
-    `Transport changed the calendar date for ${timeZone}`,
+  assert.ok(
+    dateOnlyContractVerification.includes(timeZone),
+    `verify-date-only-contract.ts should retain timezone coverage for ${timeZone}`,
   );
 }
+
+// Timezone conversion coverage belongs to verify-date-only-contract.ts.
+// Transport serialization here is deterministic and host-timezone independent
+// because date-only values are formatted from canonical UTC calendar components.
 
 console.log("PASS: date-only transport and storage safeguards verified.");

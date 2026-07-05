@@ -24,7 +24,12 @@ Requirements:
 - Gregorian calendar validation
 - invalid dates such as `2026-02-30` are rejected
 - parsing is performed from numeric components, never with `new Date("YYYY-MM-DD")`
-- browser code does not reinterpret a date-only string as an instant
+- browser code must not reinterpret a date-only string as an instant
+
+Representation distinction:
+
+- **date-only value**: `YYYY-MM-DD`, rendered by validated component formatting without constructing a JavaScript instant
+- **timestamp value**: full ISO-8601 instant (for example `createdAt`, `updatedAt`, `generatedAt`, `exportedAt`), which may be formatted with JavaScript `Date`
 
 ## Persistence representation
 
@@ -141,7 +146,8 @@ Any future automatic repair requires a separate bounded milestone with backup, d
 - nested response normalization
 - canonical storage detection
 - canonical normalization
-- transport stability across Auckland, London, Honolulu, and New York contexts
+
+Timezone conversion and DST behaviour across Auckland, London, Honolulu, and New York are verified in `scripts/verify-date-only-contract.ts`.
 
 Application-service fixtures continue to use explicit date-only parsing and UTC assertions.
 
